@@ -109,3 +109,7 @@ The comparison intentionally exits with code 1 when it catches the vulnerable ch
 [Launch ZecFault](https://zecfault.mndkymds.workers.dev/) · [Compare checkouts](https://zecfault.mndkymds.workers.dev/faults) · [Inspect Testnet](https://zecfault.mndkymds.workers.dev/inspect) · [Run locally](https://zecfault.mndkymds.workers.dev/integrations)
 
 For a quick review, run the first test in section 6. Use the local build to repeat it over REST against separate processes.
+
+Pleasin' you read the instructions carefully if you're gonna use CLI
+
+Best regards, Mansur.
