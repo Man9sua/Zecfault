@@ -48,7 +48,7 @@
   background: #303030;
   color: var(--fg);
 }
-.tabs [aria-pressed="true"]::after,
+.tabs:not(.report-tabs) [aria-pressed="true"]::after,
 .radio-tab:has(:checked)::after {
   content: "";
   position: absolute;
@@ -58,6 +58,27 @@
   height: 2px;
   background: var(--red);
   animation: show 0.18s ease-out;
+}
+.report-tabs {
+  position: relative;
+  flex-wrap: nowrap;
+}
+.report-tabs::before {
+  content: "";
+  position: absolute;
+  inset-block: 3px;
+  left: var(--tab-left);
+  width: var(--tab-width);
+  border-radius: 2px;
+  background: #303030;
+  pointer-events: none;
+  transition:
+    left 240ms cubic-bezier(0.22, 0.8, 0.25, 1),
+    width 240ms cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+.report-tabs .ghost:is(:hover, [aria-pressed="true"]) {
+  background: transparent;
+  transform: none;
 }
 .pair,
 .scenario-work,

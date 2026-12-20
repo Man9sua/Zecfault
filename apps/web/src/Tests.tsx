@@ -312,11 +312,30 @@ function ImportReport() {
     </>
   );
 }
+const reportViews = [
+  ["", "Privacy tests"],
+  ["faults", "Fault runs"],
+  ["import", "Import CLI report"],
+] as const;
+
+function alignReportTab(button: HTMLButtonElement | null) {
+  const group = button?.parentElement;
+  if (!button || !group) return;
+  const align = () => {
+    group.style.setProperty("--tab-left", `${button.offsetLeft}px`);
+    group.style.setProperty("--tab-width", `${button.offsetWidth}px`);
+  };
+  align();
+  const resize = new ResizeObserver(align);
+  for (const tab of group.children) resize.observe(tab);
+  return () => resize.disconnect();
+}
+
 export function Reports() {
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
-  const faults = params.get("type") === "faults";
-  const importing = params.get("type") === "import";
+  const type = params.get("type");
+  const view = type === "faults" || type === "import" ? type : "";
   const single = useResource<Report>(`reports/${id}`, !!id);
   const data = single.data;
   if (!id)
@@ -325,32 +344,26 @@ export function Reports() {
         <Heading
           title="Reports"
           actions={
-            <div className="tabs">
-              <Button
-                className="ghost"
-                aria-pressed={!faults && !importing}
-                onClick={() => setParams({})}
-              >
-                Privacy tests
-              </Button>
-              <Button
-                className="ghost"
-                aria-pressed={faults}
-                onClick={() => setParams({ type: "faults" })}
-              >
-                Fault runs
-              </Button>
-              <Button
-                className="ghost"
-                aria-pressed={importing}
-                onClick={() => setParams({ type: "import" })}
-              >
-                Import CLI report
-              </Button>
+            <div className="tabs report-tabs">
+              {reportViews.map(([value, label]) => (
+                <Button
+                  key={value}
+                  className="ghost"
+                  aria-pressed={view === value}
+                  ref={view === value ? alignReportTab : undefined}
+                  onClick={() => setParams(value ? { type: value } : {})}
+                >
+                  {label}
+                </Button>
+              ))}
             </div>
           }
         />
-        {importing ? <ImportReport /> : <History kind={faults ? "faults" : "checks"} />}
+        {view === "import" ? (
+          <ImportReport />
+        ) : (
+          <History kind={view === "faults" ? "faults" : "checks"} />
+        )}
       </>
     );
   return (
