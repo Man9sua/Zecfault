@@ -1,0 +1,45 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  deterministic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run test:integration
+      - run: npm run build
+      - run: npm run build:demo
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: node dist/packages/cli/src/index.js test --target secure --format junit --output secure.xml
+      - run: node dist/packages/cli/src/index.js doctor --json
+      - run: node dist/packages/cli/src/index.js scenarios run rpc-outage --target secure --format junit --output outage.xml
+      - run: docker compose config --quiet
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --wait
+      - run: |
+          curl --fail --retry 6 --retry-connrefused http://127.0.0.1:5173/api/health
+          curl --fail http://127.0.0.1:5173/inspect
+          curl --fail http://127.0.0.1:5173/api/faults/catalog
+          docker compose exec -T api node dist/packages/cli/src/index.js test --target secure --json
+          docker compose exec -T api node dist/packages/cli/src/index.js scenarios run duplicate-payment-race --target secure
+      - if: always()
+        run: docker compose down

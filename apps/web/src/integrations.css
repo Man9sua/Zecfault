@@ -1,0 +1,14 @@
+.integration-grid{display:grid;grid-template-columns:minmax(225px, .75fr) minmax(0,2fr);gap:var(--gap);align-items:start}
+.profiles{display:grid;gap:6px}
+.profiles button{display:grid;width:100%;border-color:transparent;justify-content:stretch;text-align:left;color:var(--fg);background:transparent;border-left:2px solid var(--line);gap:3px;padding:12px 14px;overflow-wrap:anywhere}
+.profiles button:hover:enabled,.profiles button[aria-pressed=true]{background:var(--hover);border-color:var(--red)}
+.probe-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 25px}
+.probe-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tag:is([data-value=Compatible],[data-value=Connected]){color:var(--ok)}
+.tag:is([data-value=Incompatible],[data-value="Connection Failed"]){color:var(--danger)}
+.tag:is([data-value=UNSUPPORTED],[data-value="Unsupported Capability"]){color:var(--warn)}
+.app-note{border-left:2px solid var(--field-border);padding-left:14px;display:grid;gap:5px;font-size:14px}
+.integration-grid h2{overflow-wrap:anywhere;min-width:0}
+@media(max-width:1170px){.probe-list{grid-template-columns:1fr}}
+@media(max-width:915px){.integration-grid{grid-template-columns:1fr}.profiles{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+@media(min-width:1121px) and (max-width:1400px){.nav{gap:1.4vw}.nav-links{gap:1.2vw}.nav-links>a:nth-child(5)::before{left:calc(-.6vw - 5px)}}

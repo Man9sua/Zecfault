@@ -1,0 +1,222 @@
+.desktop-only,
+.splash {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+.desktop-only {
+  text-align: center;
+  text-wrap: balance;
+  padding: 2rem;
+  font: 500 17px / 1.5 var(--body);
+}
+.splash {
+  position: fixed;
+  inset: 0;
+}
+.shell .repository {
+  position: fixed;
+  inset: var(--pad) auto auto var(--pad);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.repository img {
+  filter: invert(1);
+}
+.shell .repository:is(:hover, :focus-visible) {
+  border-color: var(--red);
+  background: var(--hover);
+}
+.composition {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.12fr 1fr;
+  justify-items: center;
+  width: min(91vw, 1670px, 175dvh);
+  transform: translateY(-4.5dvh);
+}
+.word-box {
+  width: max-content;
+  display: grid;
+}
+.word-box::before,
+.word-box h1 {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  font: 700 min(10.6vw, 19.9dvh, 196px) / 1 var(--display);
+  letter-spacing: -0.058em;
+  color: var(--fg);
+  margin: 0;
+}
+.word-box::before {
+  content: "ZecFault";
+  visibility: hidden;
+  padding-inline-end: 0.125em;
+}
+.word-box h1::after {
+  content: "";
+  display: inline-block;
+  vertical-align: -0.04em;
+  background: var(--red);
+  height: 0.74em;
+  width: 0.045em;
+  margin-left: 0.08em;
+  animation: caret 0.96s step-end infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+pre.punctuation {
+  border: 0;
+  border-radius: 0;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  width: 82ch;
+  height: 42em;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+  overflow: visible;
+  font: 500 min(0.69vw, 1.31dvh, 12.7px) / 1 var(--mono);
+  color: var(--red);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  background: none;
+  user-select: none;
+}
+.dock {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--nav-height);
+  border: 1px solid var(--line);
+  border-width: 0 0 1px;
+  background: var(--surface);
+}
+.shell:is([data-phase="typing"], [data-phase="ready"], [data-phase="leaving"]) .dock {
+  --entry-x: -50%;
+  position: fixed;
+  top: auto;
+  bottom: clamp(34px, 10dvh, 130px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(184px, 14.2vw, 224px);
+  height: 58px;
+  border: 1px solid #777;
+  background: var(--bg);
+}
+[data-phase="typing"] .dock {
+  visibility: hidden;
+}
+[data-phase="ready"] .repository,
+[data-phase="ready"] .dock,
+[data-phase="leaving"] .dock {
+  animation: start-up 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: border-color 0.2s;
+}
+[data-phase="ready"] .dock:has(.start:hover, .start:focus-visible),
+.shell[data-phase="leaving"] .dock {
+  border-color: var(--red);
+}
+@keyframes start-up {
+  from {
+    opacity: 0;
+    transform: translate(var(--entry-x, 0px), 20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(var(--entry-x, 0px), 0);
+  }
+}
+.dock .start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: var(--bg);
+  overflow: hidden;
+  color: var(--fg);
+  font: 500 17px / 1.25 var(--mono);
+  letter-spacing: 0.12em;
+  font-variant-ligatures: none;
+  transition: color 0.2s, background-color 0.2s;
+  cursor: pointer;
+  border-radius: 0;
+}
+.dock .start:is(:hover, :focus-visible) {
+  background: var(--hover);
+  color: var(--red);
+}
+.start span {
+  position: relative;
+  background: inherit;
+  margin-inline-start: 0.12em;
+}
+.start:enabled:is(:hover, :focus-visible) span::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  background: inherit;
+  animation: start-scramble 1.2s steps(1, end);
+}
+@keyframes start-scramble {
+  0% { content: "%"; left: 0; }
+  5% { content: "!"; }
+  10% { content: "7#"; }
+  15% { content: "^?"; }
+  20% { content: "@=0"; }
+  25% { content: ":{!"; }
+  30% { content: "+2/$"; }
+  35% { content: "0?*#"; }
+  40% { content: "?!_4%"; }
+  45% { content: "=&{01"; }
+  50% { content: "7:$@!"; left: auto; right: 0; }
+  55% { content: "+?8%/"; }
+  60% { content: "{2#0"; }
+  65% { content: "4%_?"; }
+  70% { content: "@71"; }
+  75% { content: "!#:"; }
+  80% { content: "*/"; }
+  85% { content: "0%"; }
+  90% { content: "?"; }
+  95% { content: "_"; }
+  100% { content: ""; right: 0; }
+}
+[data-phase="moving"] .dock {
+  position: fixed;
+  inset: 0 0 auto;
+  margin-inline: auto;
+  width: 100%;
+  border: 1px solid var(--line);
+}
+[data-phase="leaving"] .composition,
+[data-phase="leaving"] .repository,
+[data-phase="leaving"] .dock .start {
+  animation: exit 0.16s ease-out both;
+  pointer-events: none;
+  opacity: 1;
+}
+[data-phase="moving"] .composition,
+[data-phase="moving"] .dock .start {
+  visibility: hidden;
+}
+.dock button.start:active:enabled {
+  transform: none;
+}
+@keyframes exit {
+  to {
+    opacity: 0;
+  }
+}

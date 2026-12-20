@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": [
+    "apps/api/src",
+    "apps/demo-checkout/src",
+    "apps/example-store/src",
+    "apps/fault-proxy/src",
+    "packages/*/src"
+  ]
+}

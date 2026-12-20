@@ -1,0 +1,27 @@
+name: zcash-studio
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      ZCASH_NETWORK: testnet
+      ZCASH_RPC_URL: ${ZCASH_RPC_URL:-https://zcash-testnet-zebrad.gateway.tatum.io}
+      ZCASH_RPC_KEY: ${ZCASH_RPC_KEY:-}
+      ZCASH_TIMEOUT_MS: ${ZCASH_TIMEOUT_MS:-6500}
+    ports:
+      - "127.0.0.1:3001:3001"
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:8080"

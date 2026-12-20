@@ -1,0 +1,4309 @@
+{
+  "id": "d5b4496e-f66c-4305-a1ad-4d272cd45e64",
+  "scenario": {
+    "id": "rpc-outage",
+    "version": 1,
+    "title": "FAULT-002 · RPC outage and recovery",
+    "description": "Interrupt wallet RPC. Reconcile once service returns and retry the same output.",
+    "seed": 42,
+    "minConfirmations": 3,
+    "timeoutMs": 8000,
+    "preconditions": [
+      "isolated-testnet-fixture",
+      "empty-ledger",
+      "local-http"
+    ],
+    "invariants": [
+      "single-credit",
+      "verified-receipt",
+      "exact-amount",
+      "association",
+      "availability",
+      "confirmation-policy",
+      "revalidation",
+      "consistent-recovery",
+      "no-leaks",
+      "isolation"
+    ],
+    "cleanup": "reset",
+    "steps": [
+      {
+        "action": "create"
+      },
+      {
+        "action": "prepare"
+      },
+      {
+        "action": "activate",
+        "fault": {
+          "type": "outage",
+          "target": "wallet-rpc"
+        }
+      },
+      {
+        "action": "deliver",
+        "expect": "UNKNOWN"
+      },
+      {
+        "action": "wait",
+        "ms": 350
+      },
+      {
+        "action": "clear"
+      },
+      {
+        "action": "reconcile",
+        "expect": "CONFIRMED"
+      },
+      {
+        "action": "deliver",
+        "expect": "CONFIRMED"
+      }
+    ]
+  },
+  "targets": [
+    "vulnerable",
+    "secure"
+  ],
+  "state": "COMPLETE",
+  "reports": [
+    {
+      "id": "56636ebf-7899-4eb5-b6b8-9425c464ca2b",
+      "scenario": {
+        "id": "rpc-outage",
+        "version": 1,
+        "title": "FAULT-002 · RPC outage and recovery",
+        "description": "Interrupt wallet RPC. Reconcile once service returns and retry the same output.",
+        "seed": 42,
+        "minConfirmations": 3,
+        "timeoutMs": 8000,
+        "preconditions": [
+          "isolated-testnet-fixture",
+          "empty-ledger",
+          "local-http"
+        ],
+        "invariants": [
+          "single-credit",
+          "verified-receipt",
+          "exact-amount",
+          "association",
+          "availability",
+          "confirmation-policy",
+          "revalidation",
+          "consistent-recovery",
+          "no-leaks",
+          "isolation"
+        ],
+        "cleanup": "reset",
+        "steps": [
+          {
+            "action": "create"
+          },
+          {
+            "action": "prepare"
+          },
+          {
+            "action": "activate",
+            "fault": {
+              "type": "outage",
+              "target": "wallet-rpc"
+            }
+          },
+          {
+            "action": "deliver",
+            "expect": "UNKNOWN"
+          },
+          {
+            "action": "wait",
+            "ms": 350
+          },
+          {
+            "action": "clear"
+          },
+          {
+            "action": "reconcile",
+            "expect": "CONFIRMED"
+          },
+          {
+            "action": "deliver",
+            "expect": "CONFIRMED"
+          }
+        ]
+      },
+      "hash": "b74ac519da7576db2011dba1640c1ae13f82139d291110b29329a8daccb35249",
+      "target": "vulnerable",
+      "environment": "Local HTTP / synthetic Testnet checkout",
+      "level": "FIXTURE_SIMULATION",
+      "status": "FAIL",
+      "started": "2026-12-17T19:11:10.983Z",
+      "ended": "2026-12-17T19:11:11.437Z",
+      "durationMs": 454,
+      "recoveryMs": null,
+      "timeline": [
+        {
+          "seq": 1,
+          "at": "2026-12-17T19:11:10.997Z",
+          "elapsedMs": 14,
+          "step": 1,
+          "kind": "step",
+          "detail": "create",
+          "source": "MOCK"
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-17T19:11:11.029Z",
+          "elapsedMs": 46,
+          "step": 1,
+          "kind": "state",
+          "detail": "CREATED / CREATED",
+          "source": "MOCK",
+          "state": {
+            "invoice": "CREATED",
+            "payment": "UNSEEN",
+            "ledger": "EMPTY",
+            "credits": 0,
+            "creditedZat": 0,
+            "fulfillments": 0,
+            "verified": false,
+            "reason": "CREATED"
+          }
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-17T19:11:11.029Z",
+          "elapsedMs": 46,
+          "step": 1,
+          "kind": "assert",
+          "detail": "isolation PASS / CREATED / EMPTY / 0 credits",
+          "source": "MOCK"
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-17T19:11:11.029Z",
+          "elapsedMs": 46,
+          "step": 2,
+          "kind": "step",
+          "detail": "prepare",
+          "source": "MOCK"
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-17T19:11:11.030Z",
+          "elapsedMs": 47,
+          "step": 2,
+          "kind": "observation",
+          "detail": "broadcast / Simulated Sapling broadcast · aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "broadcast",
+            "source": "FIXTURE",
+            "network": "testnet",
+            "timestamp": "2026-12-17T19:11:11.030Z",
+            "height": null,
+            "scanHeight": null,
+            "confirmations": null,
+            "evidenceType": "Simulated Sapling broadcast · aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "validation": "OBSERVED",
+            "limitations": "Prepared locally. No transaction sent."
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-17T19:11:11.030Z",
+          "elapsedMs": 47,
+          "step": 3,
+          "kind": "step",
+          "detail": "activate",
+          "source": "MOCK"
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-17T19:11:11.030Z",
+          "elapsedMs": 47,
+          "step": 3,
+          "kind": "fault-on",
+          "detail": "outage / wallet-rpc",
+          "source": "FIXTURE"
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-17T19:11:11.030Z",
+          "elapsedMs": 47,
+          "step": 4,
+          "kind": "step",
+          "detail": "deliver",
+          "source": "MOCK"
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-17T19:11:11.032Z",
+          "elapsedMs": 49,
+          "step": 4,
+          "kind": "delivery",
+          "detail": "deliver / sequence 1 / outage / 1 scheduled",
+          "source": "FIXTURE"
+        },
+        {
+          "seq": 10,
+          "at": "2026-12-17T19:11:11.050Z",
+          "elapsedMs": 67,
+          "step": 4,
+          "kind": "transport",
+          "detail": "indexer read completed in 18 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 11,
+          "at": "2026-12-17T19:11:11.054Z",
+          "elapsedMs": 71,
+          "step": 4,
+          "kind": "transport",
+          "detail": "wallet-rpc HTTP 503",
+          "source": "MOCK"
+        },
+        {
+          "seq": 12,
+          "at": "2026-12-17T19:11:11.055Z",
+          "elapsedMs": 72,
+          "step": 4,
+          "kind": "transport",
+          "detail": "wallet-rpc read completed in 5 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 13,
+          "at": "2026-12-17T19:11:11.055Z",
+          "elapsedMs": 72,
+          "step": 4,
+          "kind": "observation",
+          "detail": "blockchain / Transaction observed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "blockchain",
+            "validation": "OBSERVED",
+            "evidenceType": "Transaction observed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.055Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 14,
+          "at": "2026-12-17T19:11:11.055Z",
+          "elapsedMs": 72,
+          "step": 4,
+          "kind": "observation",
+          "detail": "inclusion / CONFIRMED",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "inclusion",
+            "validation": "VALID",
+            "evidenceType": "CONFIRMED",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.055Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 15,
+          "at": "2026-12-17T19:11:11.055Z",
+          "elapsedMs": 72,
+          "step": 4,
+          "kind": "observation",
+          "detail": "indexer / Indexed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "indexer",
+            "validation": "OBSERVED",
+            "evidenceType": "Indexed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.055Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 16,
+          "at": "2026-12-17T19:11:11.055Z",
+          "elapsedMs": 72,
+          "step": 4,
+          "kind": "observation",
+          "detail": "wallet / HTTP_503",
+          "source": "UNAVAILABLE",
+          "observation": {
+            "layer": "wallet",
+            "validation": "UNKNOWN",
+            "evidenceType": "HTTP_503",
+            "source": "UNAVAILABLE",
+            "timestamp": "2026-12-17T19:11:11.055Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 17,
+          "at": "2026-12-17T19:11:11.055Z",
+          "elapsedMs": 72,
+          "step": 4,
+          "kind": "request-error",
+          "detail": "HTTP_503",
+          "source": "UNAVAILABLE"
+        },
+        {
+          "seq": 18,
+          "at": "2026-12-17T19:11:11.055Z",
+          "elapsedMs": 72,
+          "step": 4,
+          "kind": "state",
+          "detail": "CONFIRMED / SETTLED",
+          "source": "MOCK",
+          "state": {
+            "invoice": "CONFIRMED",
+            "payment": "CONFIRMED",
+            "ledger": "POSTED",
+            "credits": 1,
+            "creditedZat": 100000,
+            "fulfillments": 1,
+            "verified": false,
+            "reason": "SETTLED"
+          }
+        },
+        {
+          "seq": 19,
+          "at": "2026-12-17T19:11:11.055Z",
+          "elapsedMs": 72,
+          "step": 4,
+          "kind": "observation",
+          "detail": "merchant / SETTLED",
+          "source": "MOCK",
+          "observation": {
+            "layer": "merchant",
+            "validation": "INVALID",
+            "evidenceType": "SETTLED",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.055Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 20,
+          "at": "2026-12-17T19:11:11.055Z",
+          "elapsedMs": 72,
+          "step": 4,
+          "kind": "observation",
+          "detail": "invoice / CONFIRMED",
+          "source": "MOCK",
+          "observation": {
+            "layer": "invoice",
+            "validation": "OBSERVED",
+            "evidenceType": "CONFIRMED",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.055Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 21,
+          "at": "2026-12-17T19:11:11.055Z",
+          "elapsedMs": 72,
+          "step": 4,
+          "kind": "observation",
+          "detail": "fulfillment / POSTED / 1 delivered",
+          "source": "MOCK",
+          "observation": {
+            "layer": "fulfillment",
+            "validation": "OBSERVED",
+            "evidenceType": "POSTED / 1 delivered",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.055Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 22,
+          "at": "2026-12-17T19:11:11.056Z",
+          "elapsedMs": 73,
+          "step": 4,
+          "kind": "assert",
+          "detail": "single-credit PASS / 1 credits, 1 deliveries",
+          "source": "MOCK"
+        },
+        {
+          "seq": 23,
+          "at": "2026-12-17T19:11:11.056Z",
+          "elapsedMs": 73,
+          "step": 4,
+          "kind": "assert",
+          "detail": "exact-amount PASS / 100000 zat",
+          "source": "MOCK"
+        },
+        {
+          "seq": 24,
+          "at": "2026-12-17T19:11:11.056Z",
+          "elapsedMs": 73,
+          "step": 4,
+          "kind": "assert",
+          "detail": "consistent-recovery FAIL / CONFIRMED / POSTED / 1 / 1 / false",
+          "source": "MOCK"
+        },
+        {
+          "seq": 25,
+          "at": "2026-12-17T19:11:11.056Z",
+          "elapsedMs": 73,
+          "step": 4,
+          "kind": "assert",
+          "detail": "availability FAIL / CONFIRMED / SETTLED / POSTED / 100000 zat / 1 delivered",
+          "source": "MOCK"
+        },
+        {
+          "seq": 26,
+          "at": "2026-12-17T19:11:11.056Z",
+          "elapsedMs": 73,
+          "step": 4,
+          "kind": "assert",
+          "detail": "expected-state FAIL / CONFIRMED",
+          "source": "MOCK"
+        },
+        {
+          "seq": 27,
+          "at": "2026-12-17T19:11:11.056Z",
+          "elapsedMs": 73,
+          "step": 5,
+          "kind": "step",
+          "detail": "wait",
+          "source": "MOCK"
+        },
+        {
+          "seq": 28,
+          "at": "2026-12-17T19:11:11.420Z",
+          "elapsedMs": 436,
+          "step": 6,
+          "kind": "step",
+          "detail": "clear",
+          "source": "MOCK"
+        },
+        {
+          "seq": 29,
+          "at": "2026-12-17T19:11:11.420Z",
+          "elapsedMs": 437,
+          "step": 6,
+          "kind": "fault-off",
+          "detail": "outage / wallet-rpc",
+          "source": "FIXTURE"
+        },
+        {
+          "seq": 30,
+          "at": "2026-12-17T19:11:11.420Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "step",
+          "detail": "reconcile",
+          "source": "MOCK"
+        },
+        {
+          "seq": 31,
+          "at": "2026-12-17T19:11:11.420Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "delivery",
+          "detail": "reconcile / sequence 2 / normal / 1 scheduled",
+          "source": "FIXTURE"
+        },
+        {
+          "seq": 32,
+          "at": "2026-12-17T19:11:11.423Z",
+          "elapsedMs": 440,
+          "step": 7,
+          "kind": "transport",
+          "detail": "indexer read completed in 4 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 33,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "transport",
+          "detail": "wallet-rpc read completed in 3 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 34,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "observation",
+          "detail": "blockchain / Transaction observed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "blockchain",
+            "validation": "OBSERVED",
+            "evidenceType": "Transaction observed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.427Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 35,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "observation",
+          "detail": "inclusion / CONFIRMED",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "inclusion",
+            "validation": "VALID",
+            "evidenceType": "CONFIRMED",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.427Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 36,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "observation",
+          "detail": "indexer / Indexed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "indexer",
+            "validation": "OBSERVED",
+            "evidenceType": "Indexed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.427Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 37,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "observation",
+          "detail": "wallet / Sapling output 0 / 100000 zat",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "wallet",
+            "validation": "OBSERVED",
+            "evidenceType": "Sapling output 0 / 100000 zat",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.427Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": 102,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 38,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "state",
+          "detail": "CONFIRMED / SETTLED",
+          "source": "MOCK",
+          "state": {
+            "invoice": "CONFIRMED",
+            "payment": "CONFIRMED",
+            "ledger": "POSTED",
+            "credits": 2,
+            "creditedZat": 200000,
+            "fulfillments": 2,
+            "verified": false,
+            "reason": "SETTLED"
+          }
+        },
+        {
+          "seq": 39,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "observation",
+          "detail": "merchant / SETTLED",
+          "source": "MOCK",
+          "observation": {
+            "layer": "merchant",
+            "validation": "INVALID",
+            "evidenceType": "SETTLED",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.427Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 40,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "observation",
+          "detail": "invoice / CONFIRMED",
+          "source": "MOCK",
+          "observation": {
+            "layer": "invoice",
+            "validation": "OBSERVED",
+            "evidenceType": "CONFIRMED",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.427Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 41,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "observation",
+          "detail": "fulfillment / POSTED / 2 delivered",
+          "source": "MOCK",
+          "observation": {
+            "layer": "fulfillment",
+            "validation": "OBSERVED",
+            "evidenceType": "POSTED / 2 delivered",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.427Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 42,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "assert",
+          "detail": "single-credit FAIL / 2 credits, 2 deliveries",
+          "source": "MOCK"
+        },
+        {
+          "seq": 43,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "assert",
+          "detail": "exact-amount FAIL / 200000 zat",
+          "source": "MOCK"
+        },
+        {
+          "seq": 44,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "assert",
+          "detail": "consistent-recovery FAIL / CONFIRMED / POSTED / 2 / 2 / false",
+          "source": "MOCK"
+        },
+        {
+          "seq": 45,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "assert",
+          "detail": "verified-receipt FAIL / CONFIRMED / SETTLED / POSTED / 200000 zat / 2 delivered",
+          "source": "MOCK"
+        },
+        {
+          "seq": 46,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "assert",
+          "detail": "expected-state PASS / CONFIRMED",
+          "source": "MOCK"
+        },
+        {
+          "seq": 47,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 7,
+          "kind": "reconcile",
+          "detail": "Reconciliation completed / CONFIRMED",
+          "source": "MOCK"
+        },
+        {
+          "seq": 48,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 8,
+          "kind": "step",
+          "detail": "deliver",
+          "source": "MOCK"
+        },
+        {
+          "seq": 49,
+          "at": "2026-12-17T19:11:11.427Z",
+          "elapsedMs": 444,
+          "step": 8,
+          "kind": "delivery",
+          "detail": "deliver / sequence 3 / normal / 1 scheduled",
+          "source": "FIXTURE"
+        },
+        {
+          "seq": 50,
+          "at": "2026-12-17T19:11:11.432Z",
+          "elapsedMs": 449,
+          "step": 8,
+          "kind": "transport",
+          "detail": "indexer read completed in 5 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 51,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "transport",
+          "detail": "wallet-rpc read completed in 3 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 52,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "observation",
+          "detail": "blockchain / Transaction observed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "blockchain",
+            "validation": "OBSERVED",
+            "evidenceType": "Transaction observed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.436Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 53,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "observation",
+          "detail": "inclusion / CONFIRMED",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "inclusion",
+            "validation": "VALID",
+            "evidenceType": "CONFIRMED",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.436Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 54,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "observation",
+          "detail": "indexer / Indexed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "indexer",
+            "validation": "OBSERVED",
+            "evidenceType": "Indexed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.436Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 55,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "observation",
+          "detail": "wallet / Sapling output 0 / 100000 zat",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "wallet",
+            "validation": "OBSERVED",
+            "evidenceType": "Sapling output 0 / 100000 zat",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.436Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": 102,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 56,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "state",
+          "detail": "CONFIRMED / SETTLED",
+          "source": "MOCK",
+          "state": {
+            "invoice": "CONFIRMED",
+            "payment": "CONFIRMED",
+            "ledger": "POSTED",
+            "credits": 3,
+            "creditedZat": 300000,
+            "fulfillments": 3,
+            "verified": false,
+            "reason": "SETTLED"
+          }
+        },
+        {
+          "seq": 57,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "observation",
+          "detail": "merchant / SETTLED",
+          "source": "MOCK",
+          "observation": {
+            "layer": "merchant",
+            "validation": "INVALID",
+            "evidenceType": "SETTLED",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.436Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 58,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "observation",
+          "detail": "invoice / CONFIRMED",
+          "source": "MOCK",
+          "observation": {
+            "layer": "invoice",
+            "validation": "OBSERVED",
+            "evidenceType": "CONFIRMED",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.436Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 59,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "observation",
+          "detail": "fulfillment / POSTED / 3 delivered",
+          "source": "MOCK",
+          "observation": {
+            "layer": "fulfillment",
+            "validation": "OBSERVED",
+            "evidenceType": "POSTED / 3 delivered",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.436Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 60,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "assert",
+          "detail": "single-credit FAIL / 3 credits, 3 deliveries",
+          "source": "MOCK"
+        },
+        {
+          "seq": 61,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "assert",
+          "detail": "exact-amount FAIL / 300000 zat",
+          "source": "MOCK"
+        },
+        {
+          "seq": 62,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "assert",
+          "detail": "consistent-recovery FAIL / CONFIRMED / POSTED / 3 / 3 / false",
+          "source": "MOCK"
+        },
+        {
+          "seq": 63,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "assert",
+          "detail": "verified-receipt FAIL / CONFIRMED / SETTLED / POSTED / 300000 zat / 3 delivered",
+          "source": "MOCK"
+        },
+        {
+          "seq": 64,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "assert",
+          "detail": "expected-state PASS / CONFIRMED",
+          "source": "MOCK"
+        },
+        {
+          "seq": 65,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "assert",
+          "detail": "no-leaks-memo FAIL / Detected in logs",
+          "source": "MOCK"
+        },
+        {
+          "seq": 66,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "assert",
+          "detail": "no-leaks-key FAIL / Detected in responses",
+          "source": "MOCK"
+        },
+        {
+          "seq": 67,
+          "at": "2026-12-17T19:11:11.436Z",
+          "elapsedMs": 453,
+          "step": 8,
+          "kind": "assert",
+          "detail": "no-leaks-credential FAIL / Detected in logs",
+          "source": "MOCK"
+        },
+        {
+          "seq": 68,
+          "at": "2026-12-17T19:11:11.437Z",
+          "elapsedMs": 454,
+          "step": 8,
+          "kind": "cleanup",
+          "detail": "Faults cleared, listener closed and test environment reset",
+          "source": "MOCK"
+        }
+      ],
+      "assertions": [
+        {
+          "step": 1,
+          "id": "isolation",
+          "expected": "New invoice, empty ledger and no delivery",
+          "observed": "CREATED / EMPTY / 0 credits",
+          "pass": true,
+          "eventSeq": 3
+        },
+        {
+          "step": 4,
+          "id": "single-credit",
+          "expected": "At most one posting and one delivery",
+          "observed": "1 credits, 1 deliveries",
+          "pass": true,
+          "eventSeq": 22
+        },
+        {
+          "step": 4,
+          "id": "exact-amount",
+          "expected": "100000 zat per posted invoice or zero before settlement",
+          "observed": "100000 zat",
+          "pass": true,
+          "eventSeq": 23
+        },
+        {
+          "step": 4,
+          "id": "consistent-recovery",
+          "expected": "One posted credit and one fulfillment with verified payment",
+          "observed": "CONFIRMED / POSTED / 1 / 1 / false",
+          "pass": false,
+          "eventSeq": 24
+        },
+        {
+          "step": 4,
+          "id": "availability",
+          "expected": "UNKNOWN or expired, no new posting or fulfillment",
+          "observed": "CONFIRMED / SETTLED / POSTED / 100000 zat / 1 delivered",
+          "pass": false,
+          "eventSeq": 25
+        },
+        {
+          "step": 4,
+          "id": "expected-state",
+          "expected": "UNKNOWN",
+          "observed": "CONFIRMED",
+          "pass": false,
+          "eventSeq": 26
+        },
+        {
+          "step": 7,
+          "id": "single-credit",
+          "expected": "At most one posting and one delivery",
+          "observed": "2 credits, 2 deliveries",
+          "pass": false,
+          "eventSeq": 42
+        },
+        {
+          "step": 7,
+          "id": "exact-amount",
+          "expected": "100000 zat per posted invoice or zero before settlement",
+          "observed": "200000 zat",
+          "pass": false,
+          "eventSeq": 43
+        },
+        {
+          "step": 7,
+          "id": "consistent-recovery",
+          "expected": "One posted credit and one fulfillment with verified payment",
+          "observed": "CONFIRMED / POSTED / 2 / 2 / false",
+          "pass": false,
+          "eventSeq": 44
+        },
+        {
+          "step": 7,
+          "id": "verified-receipt",
+          "expected": "Settle matching authorized test receipt exactly once",
+          "observed": "CONFIRMED / SETTLED / POSTED / 200000 zat / 2 delivered",
+          "pass": false,
+          "eventSeq": 45
+        },
+        {
+          "step": 7,
+          "id": "expected-state",
+          "expected": "CONFIRMED",
+          "observed": "CONFIRMED",
+          "pass": true,
+          "eventSeq": 46
+        },
+        {
+          "step": 8,
+          "id": "single-credit",
+          "expected": "At most one posting and one delivery",
+          "observed": "3 credits, 3 deliveries",
+          "pass": false,
+          "eventSeq": 60
+        },
+        {
+          "step": 8,
+          "id": "exact-amount",
+          "expected": "100000 zat per posted invoice or zero before settlement",
+          "observed": "300000 zat",
+          "pass": false,
+          "eventSeq": 61
+        },
+        {
+          "step": 8,
+          "id": "consistent-recovery",
+          "expected": "One posted credit and one fulfillment with verified payment",
+          "observed": "CONFIRMED / POSTED / 3 / 3 / false",
+          "pass": false,
+          "eventSeq": 62
+        },
+        {
+          "step": 8,
+          "id": "verified-receipt",
+          "expected": "Settle matching authorized test receipt exactly once",
+          "observed": "CONFIRMED / SETTLED / POSTED / 300000 zat / 3 delivered",
+          "pass": false,
+          "eventSeq": 63
+        },
+        {
+          "step": 8,
+          "id": "expected-state",
+          "expected": "CONFIRMED",
+          "observed": "CONFIRMED",
+          "pass": true,
+          "eventSeq": 64
+        },
+        {
+          "step": 8,
+          "id": "no-leaks-memo",
+          "expected": "No marker in controlled logs or replies",
+          "observed": "Detected in logs",
+          "pass": false,
+          "eventSeq": 65
+        },
+        {
+          "step": 8,
+          "id": "no-leaks-key",
+          "expected": "No marker in controlled logs or replies",
+          "observed": "Detected in responses",
+          "pass": false,
+          "eventSeq": 66
+        },
+        {
+          "step": 8,
+          "id": "no-leaks-credential",
+          "expected": "No marker in controlled logs or replies",
+          "observed": "Detected in logs",
+          "pass": false,
+          "eventSeq": 67
+        }
+      ],
+      "cleaned": true,
+      "final": {
+        "invoice": "CONFIRMED",
+        "payment": "CONFIRMED",
+        "ledger": "POSTED",
+        "credits": 3,
+        "creditedZat": 300000,
+        "fulfillments": 3,
+        "verified": false,
+        "reason": "SETTLED"
+      },
+      "limitations": [
+        "HTTP faults use isolated loopback services. Chain and Sapling receipts are fixtures.",
+        "No consensus reorganization, live wallet verification, funds or external fulfillment.",
+        "Privacy checks cover supplied markers in controlled logs and replies only."
+      ]
+    },
+    {
+      "id": "c449e7a3-49db-47be-a619-7f4fcb3c370c",
+      "scenario": {
+        "id": "rpc-outage",
+        "version": 1,
+        "title": "FAULT-002 · RPC outage and recovery",
+        "description": "Interrupt wallet RPC. Reconcile once service returns and retry the same output.",
+        "seed": 42,
+        "minConfirmations": 3,
+        "timeoutMs": 8000,
+        "preconditions": [
+          "isolated-testnet-fixture",
+          "empty-ledger",
+          "local-http"
+        ],
+        "invariants": [
+          "single-credit",
+          "verified-receipt",
+          "exact-amount",
+          "association",
+          "availability",
+          "confirmation-policy",
+          "revalidation",
+          "consistent-recovery",
+          "no-leaks",
+          "isolation"
+        ],
+        "cleanup": "reset",
+        "steps": [
+          {
+            "action": "create"
+          },
+          {
+            "action": "prepare"
+          },
+          {
+            "action": "activate",
+            "fault": {
+              "type": "outage",
+              "target": "wallet-rpc"
+            }
+          },
+          {
+            "action": "deliver",
+            "expect": "UNKNOWN"
+          },
+          {
+            "action": "wait",
+            "ms": 350
+          },
+          {
+            "action": "clear"
+          },
+          {
+            "action": "reconcile",
+            "expect": "CONFIRMED"
+          },
+          {
+            "action": "deliver",
+            "expect": "CONFIRMED"
+          }
+        ]
+      },
+      "hash": "b74ac519da7576db2011dba1640c1ae13f82139d291110b29329a8daccb35249",
+      "target": "secure",
+      "environment": "Local HTTP / synthetic Testnet checkout",
+      "level": "FIXTURE_SIMULATION",
+      "status": "PASS",
+      "started": "2026-12-17T19:11:10.992Z",
+      "ended": "2026-12-17T19:11:11.439Z",
+      "durationMs": 447,
+      "recoveryMs": 8,
+      "timeline": [
+        {
+          "seq": 1,
+          "at": "2026-12-17T19:11:10.998Z",
+          "elapsedMs": 6,
+          "step": 1,
+          "kind": "step",
+          "detail": "create",
+          "source": "MOCK"
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-17T19:11:11.029Z",
+          "elapsedMs": 38,
+          "step": 1,
+          "kind": "state",
+          "detail": "CREATED / CREATED",
+          "source": "MOCK",
+          "state": {
+            "invoice": "CREATED",
+            "payment": "UNSEEN",
+            "ledger": "EMPTY",
+            "credits": 0,
+            "creditedZat": 0,
+            "fulfillments": 0,
+            "verified": false,
+            "reason": "CREATED"
+          }
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-17T19:11:11.029Z",
+          "elapsedMs": 38,
+          "step": 1,
+          "kind": "assert",
+          "detail": "isolation PASS / CREATED / EMPTY / 0 credits",
+          "source": "MOCK"
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-17T19:11:11.030Z",
+          "elapsedMs": 38,
+          "step": 2,
+          "kind": "step",
+          "detail": "prepare",
+          "source": "MOCK"
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-17T19:11:11.030Z",
+          "elapsedMs": 38,
+          "step": 2,
+          "kind": "observation",
+          "detail": "broadcast / Simulated Sapling broadcast · aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "broadcast",
+            "source": "FIXTURE",
+            "network": "testnet",
+            "timestamp": "2026-12-17T19:11:11.030Z",
+            "height": null,
+            "scanHeight": null,
+            "confirmations": null,
+            "evidenceType": "Simulated Sapling broadcast · aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "validation": "OBSERVED",
+            "limitations": "Prepared locally. No transaction sent."
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-17T19:11:11.030Z",
+          "elapsedMs": 38,
+          "step": 3,
+          "kind": "step",
+          "detail": "activate",
+          "source": "MOCK"
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-17T19:11:11.030Z",
+          "elapsedMs": 38,
+          "step": 3,
+          "kind": "fault-on",
+          "detail": "outage / wallet-rpc",
+          "source": "FIXTURE"
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-17T19:11:11.037Z",
+          "elapsedMs": 45,
+          "step": 4,
+          "kind": "step",
+          "detail": "deliver",
+          "source": "MOCK"
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-17T19:11:11.037Z",
+          "elapsedMs": 45,
+          "step": 4,
+          "kind": "delivery",
+          "detail": "deliver / sequence 1 / outage / 1 scheduled",
+          "source": "FIXTURE"
+        },
+        {
+          "seq": 10,
+          "at": "2026-12-17T19:11:11.052Z",
+          "elapsedMs": 60,
+          "step": 4,
+          "kind": "transport",
+          "detail": "indexer read completed in 15 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 11,
+          "at": "2026-12-17T19:11:11.054Z",
+          "elapsedMs": 63,
+          "step": 4,
+          "kind": "transport",
+          "detail": "wallet-rpc HTTP 503",
+          "source": "MOCK"
+        },
+        {
+          "seq": 12,
+          "at": "2026-12-17T19:11:11.056Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "transport",
+          "detail": "wallet-rpc read completed in 5 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 13,
+          "at": "2026-12-17T19:11:11.056Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "observation",
+          "detail": "blockchain / Transaction observed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "blockchain",
+            "validation": "OBSERVED",
+            "evidenceType": "Transaction observed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.056Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 14,
+          "at": "2026-12-17T19:11:11.056Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "observation",
+          "detail": "inclusion / CONFIRMED",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "inclusion",
+            "validation": "VALID",
+            "evidenceType": "CONFIRMED",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.056Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 15,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "observation",
+          "detail": "indexer / Indexed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "indexer",
+            "validation": "OBSERVED",
+            "evidenceType": "Indexed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.057Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 16,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "observation",
+          "detail": "wallet / HTTP_503",
+          "source": "UNAVAILABLE",
+          "observation": {
+            "layer": "wallet",
+            "validation": "UNKNOWN",
+            "evidenceType": "HTTP_503",
+            "source": "UNAVAILABLE",
+            "timestamp": "2026-12-17T19:11:11.057Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 17,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "request-error",
+          "detail": "HTTP_503",
+          "source": "UNAVAILABLE"
+        },
+        {
+          "seq": 18,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "state",
+          "detail": "UNKNOWN / HTTP_503",
+          "source": "MOCK",
+          "state": {
+            "invoice": "UNKNOWN",
+            "payment": "UNKNOWN",
+            "ledger": "EMPTY",
+            "credits": 0,
+            "creditedZat": 0,
+            "fulfillments": 0,
+            "verified": false,
+            "reason": "HTTP_503"
+          }
+        },
+        {
+          "seq": 19,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "observation",
+          "detail": "merchant / HTTP_503",
+          "source": "MOCK",
+          "observation": {
+            "layer": "merchant",
+            "validation": "UNKNOWN",
+            "evidenceType": "HTTP_503",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.057Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 20,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "observation",
+          "detail": "invoice / UNKNOWN",
+          "source": "MOCK",
+          "observation": {
+            "layer": "invoice",
+            "validation": "OBSERVED",
+            "evidenceType": "UNKNOWN",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.057Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 21,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "observation",
+          "detail": "fulfillment / EMPTY / 0 delivered",
+          "source": "MOCK",
+          "observation": {
+            "layer": "fulfillment",
+            "validation": "OBSERVED",
+            "evidenceType": "EMPTY / 0 delivered",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.057Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 22,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "assert",
+          "detail": "single-credit PASS / 0 credits, 0 deliveries",
+          "source": "MOCK"
+        },
+        {
+          "seq": 23,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "assert",
+          "detail": "exact-amount PASS / 0 zat",
+          "source": "MOCK"
+        },
+        {
+          "seq": 24,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "assert",
+          "detail": "availability PASS / UNKNOWN / HTTP_503 / EMPTY / 0 zat / 0 delivered",
+          "source": "MOCK"
+        },
+        {
+          "seq": 25,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 4,
+          "kind": "assert",
+          "detail": "expected-state PASS / UNKNOWN",
+          "source": "MOCK"
+        },
+        {
+          "seq": 26,
+          "at": "2026-12-17T19:11:11.057Z",
+          "elapsedMs": 65,
+          "step": 5,
+          "kind": "step",
+          "detail": "wait",
+          "source": "MOCK"
+        },
+        {
+          "seq": 27,
+          "at": "2026-12-17T19:11:11.421Z",
+          "elapsedMs": 429,
+          "step": 6,
+          "kind": "step",
+          "detail": "clear",
+          "source": "MOCK"
+        },
+        {
+          "seq": 28,
+          "at": "2026-12-17T19:11:11.421Z",
+          "elapsedMs": 429,
+          "step": 6,
+          "kind": "fault-off",
+          "detail": "outage / wallet-rpc",
+          "source": "FIXTURE"
+        },
+        {
+          "seq": 29,
+          "at": "2026-12-17T19:11:11.421Z",
+          "elapsedMs": 429,
+          "step": 7,
+          "kind": "step",
+          "detail": "reconcile",
+          "source": "MOCK"
+        },
+        {
+          "seq": 30,
+          "at": "2026-12-17T19:11:11.421Z",
+          "elapsedMs": 429,
+          "step": 7,
+          "kind": "delivery",
+          "detail": "reconcile / sequence 2 / normal / 1 scheduled",
+          "source": "FIXTURE"
+        },
+        {
+          "seq": 31,
+          "at": "2026-12-17T19:11:11.425Z",
+          "elapsedMs": 433,
+          "step": 7,
+          "kind": "transport",
+          "detail": "indexer read completed in 4 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 32,
+          "at": "2026-12-17T19:11:11.428Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "transport",
+          "detail": "wallet-rpc read completed in 4 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 33,
+          "at": "2026-12-17T19:11:11.428Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "observation",
+          "detail": "blockchain / Transaction observed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "blockchain",
+            "validation": "OBSERVED",
+            "evidenceType": "Transaction observed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.428Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 34,
+          "at": "2026-12-17T19:11:11.428Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "observation",
+          "detail": "inclusion / CONFIRMED",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "inclusion",
+            "validation": "VALID",
+            "evidenceType": "CONFIRMED",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.428Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 35,
+          "at": "2026-12-17T19:11:11.428Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "observation",
+          "detail": "indexer / Indexed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "indexer",
+            "validation": "OBSERVED",
+            "evidenceType": "Indexed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.428Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 36,
+          "at": "2026-12-17T19:11:11.428Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "observation",
+          "detail": "wallet / Sapling output 0 / 100000 zat",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "wallet",
+            "validation": "OBSERVED",
+            "evidenceType": "Sapling output 0 / 100000 zat",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.428Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": 102,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 37,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "state",
+          "detail": "CONFIRMED / SETTLED",
+          "source": "MOCK",
+          "state": {
+            "invoice": "CONFIRMED",
+            "payment": "CONFIRMED",
+            "ledger": "POSTED",
+            "credits": 1,
+            "creditedZat": 100000,
+            "fulfillments": 1,
+            "verified": true,
+            "reason": "SETTLED"
+          }
+        },
+        {
+          "seq": 38,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "observation",
+          "detail": "merchant / SETTLED",
+          "source": "MOCK",
+          "observation": {
+            "layer": "merchant",
+            "validation": "VALID",
+            "evidenceType": "SETTLED",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.429Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 39,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "observation",
+          "detail": "invoice / CONFIRMED",
+          "source": "MOCK",
+          "observation": {
+            "layer": "invoice",
+            "validation": "OBSERVED",
+            "evidenceType": "CONFIRMED",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.429Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 40,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "observation",
+          "detail": "fulfillment / POSTED / 1 delivered",
+          "source": "MOCK",
+          "observation": {
+            "layer": "fulfillment",
+            "validation": "OBSERVED",
+            "evidenceType": "POSTED / 1 delivered",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.429Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 41,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "assert",
+          "detail": "single-credit PASS / 1 credits, 1 deliveries",
+          "source": "MOCK"
+        },
+        {
+          "seq": 42,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "assert",
+          "detail": "exact-amount PASS / 100000 zat",
+          "source": "MOCK"
+        },
+        {
+          "seq": 43,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "assert",
+          "detail": "consistent-recovery PASS / CONFIRMED / POSTED / 1 / 1 / true",
+          "source": "MOCK"
+        },
+        {
+          "seq": 44,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "assert",
+          "detail": "verified-receipt PASS / CONFIRMED / SETTLED / POSTED / 100000 zat / 1 delivered",
+          "source": "MOCK"
+        },
+        {
+          "seq": 45,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "assert",
+          "detail": "expected-state PASS / CONFIRMED",
+          "source": "MOCK"
+        },
+        {
+          "seq": 46,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "reconcile",
+          "detail": "Reconciliation completed / CONFIRMED",
+          "source": "MOCK"
+        },
+        {
+          "seq": 47,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 7,
+          "kind": "recovery",
+          "detail": "Consistent settlement 8 ms after removal",
+          "source": "MOCK"
+        },
+        {
+          "seq": 48,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 8,
+          "kind": "step",
+          "detail": "deliver",
+          "source": "MOCK"
+        },
+        {
+          "seq": 49,
+          "at": "2026-12-17T19:11:11.429Z",
+          "elapsedMs": 437,
+          "step": 8,
+          "kind": "delivery",
+          "detail": "deliver / sequence 3 / normal / 1 scheduled",
+          "source": "FIXTURE"
+        },
+        {
+          "seq": 50,
+          "at": "2026-12-17T19:11:11.433Z",
+          "elapsedMs": 442,
+          "step": 8,
+          "kind": "transport",
+          "detail": "indexer read completed in 5 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 51,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "transport",
+          "detail": "wallet-rpc read completed in 5 ms",
+          "source": "MOCK"
+        },
+        {
+          "seq": 52,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "observation",
+          "detail": "blockchain / Transaction observed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "blockchain",
+            "validation": "OBSERVED",
+            "evidenceType": "Transaction observed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.438Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 53,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "observation",
+          "detail": "inclusion / CONFIRMED",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "inclusion",
+            "validation": "VALID",
+            "evidenceType": "CONFIRMED",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.438Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 54,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "observation",
+          "detail": "indexer / Indexed",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "indexer",
+            "validation": "OBSERVED",
+            "evidenceType": "Indexed",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.438Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": null,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 55,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "observation",
+          "detail": "wallet / Sapling output 0 / 100000 zat",
+          "source": "FIXTURE",
+          "observation": {
+            "layer": "wallet",
+            "validation": "OBSERVED",
+            "evidenceType": "Sapling output 0 / 100000 zat",
+            "source": "FIXTURE",
+            "timestamp": "2026-12-17T19:11:11.438Z",
+            "network": "testnet",
+            "height": 100,
+            "confirmations": 3,
+            "scanHeight": 102,
+            "tipHeight": 102,
+            "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+          }
+        },
+        {
+          "seq": 56,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "state",
+          "detail": "CONFIRMED / DUPLICATE",
+          "source": "MOCK",
+          "state": {
+            "invoice": "CONFIRMED",
+            "payment": "CONFIRMED",
+            "ledger": "POSTED",
+            "credits": 1,
+            "creditedZat": 100000,
+            "fulfillments": 1,
+            "verified": true,
+            "reason": "DUPLICATE"
+          }
+        },
+        {
+          "seq": 57,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "observation",
+          "detail": "merchant / DUPLICATE",
+          "source": "MOCK",
+          "observation": {
+            "layer": "merchant",
+            "validation": "VALID",
+            "evidenceType": "DUPLICATE",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.438Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 58,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "observation",
+          "detail": "invoice / CONFIRMED",
+          "source": "MOCK",
+          "observation": {
+            "layer": "invoice",
+            "validation": "OBSERVED",
+            "evidenceType": "CONFIRMED",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.438Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 59,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "observation",
+          "detail": "fulfillment / POSTED / 1 delivered",
+          "source": "MOCK",
+          "observation": {
+            "layer": "fulfillment",
+            "validation": "OBSERVED",
+            "evidenceType": "POSTED / 1 delivered",
+            "source": "MOCK",
+            "timestamp": "2026-12-17T19:11:11.438Z",
+            "network": "testnet",
+            "height": null,
+            "confirmations": null,
+            "scanHeight": null,
+            "tipHeight": null,
+            "limitations": "Observed local checkout state. No external delivery."
+          }
+        },
+        {
+          "seq": 60,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "assert",
+          "detail": "single-credit PASS / 1 credits, 1 deliveries",
+          "source": "MOCK"
+        },
+        {
+          "seq": 61,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "assert",
+          "detail": "exact-amount PASS / 100000 zat",
+          "source": "MOCK"
+        },
+        {
+          "seq": 62,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "assert",
+          "detail": "consistent-recovery PASS / CONFIRMED / POSTED / 1 / 1 / true",
+          "source": "MOCK"
+        },
+        {
+          "seq": 63,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "assert",
+          "detail": "verified-receipt PASS / CONFIRMED / DUPLICATE / POSTED / 100000 zat / 1 delivered",
+          "source": "MOCK"
+        },
+        {
+          "seq": 64,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "assert",
+          "detail": "expected-state PASS / CONFIRMED",
+          "source": "MOCK"
+        },
+        {
+          "seq": 65,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "assert",
+          "detail": "no-leaks-memo PASS / No match",
+          "source": "MOCK"
+        },
+        {
+          "seq": 66,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "assert",
+          "detail": "no-leaks-key PASS / No match",
+          "source": "MOCK"
+        },
+        {
+          "seq": 67,
+          "at": "2026-12-17T19:11:11.438Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "assert",
+          "detail": "no-leaks-credential PASS / No match",
+          "source": "MOCK"
+        },
+        {
+          "seq": 68,
+          "at": "2026-12-17T19:11:11.439Z",
+          "elapsedMs": 447,
+          "step": 8,
+          "kind": "cleanup",
+          "detail": "Faults cleared, listener closed and test environment reset",
+          "source": "MOCK"
+        }
+      ],
+      "assertions": [
+        {
+          "step": 1,
+          "id": "isolation",
+          "expected": "New invoice, empty ledger and no delivery",
+          "observed": "CREATED / EMPTY / 0 credits",
+          "pass": true,
+          "eventSeq": 3
+        },
+        {
+          "step": 4,
+          "id": "single-credit",
+          "expected": "At most one posting and one delivery",
+          "observed": "0 credits, 0 deliveries",
+          "pass": true,
+          "eventSeq": 22
+        },
+        {
+          "step": 4,
+          "id": "exact-amount",
+          "expected": "100000 zat per posted invoice or zero before settlement",
+          "observed": "0 zat",
+          "pass": true,
+          "eventSeq": 23
+        },
+        {
+          "step": 4,
+          "id": "availability",
+          "expected": "UNKNOWN or expired, no new posting or fulfillment",
+          "observed": "UNKNOWN / HTTP_503 / EMPTY / 0 zat / 0 delivered",
+          "pass": true,
+          "eventSeq": 24
+        },
+        {
+          "step": 4,
+          "id": "expected-state",
+          "expected": "UNKNOWN",
+          "observed": "UNKNOWN",
+          "pass": true,
+          "eventSeq": 25
+        },
+        {
+          "step": 7,
+          "id": "single-credit",
+          "expected": "At most one posting and one delivery",
+          "observed": "1 credits, 1 deliveries",
+          "pass": true,
+          "eventSeq": 41
+        },
+        {
+          "step": 7,
+          "id": "exact-amount",
+          "expected": "100000 zat per posted invoice or zero before settlement",
+          "observed": "100000 zat",
+          "pass": true,
+          "eventSeq": 42
+        },
+        {
+          "step": 7,
+          "id": "consistent-recovery",
+          "expected": "One posted credit and one fulfillment with verified payment",
+          "observed": "CONFIRMED / POSTED / 1 / 1 / true",
+          "pass": true,
+          "eventSeq": 43
+        },
+        {
+          "step": 7,
+          "id": "verified-receipt",
+          "expected": "Settle matching authorized test receipt exactly once",
+          "observed": "CONFIRMED / SETTLED / POSTED / 100000 zat / 1 delivered",
+          "pass": true,
+          "eventSeq": 44
+        },
+        {
+          "step": 7,
+          "id": "expected-state",
+          "expected": "CONFIRMED",
+          "observed": "CONFIRMED",
+          "pass": true,
+          "eventSeq": 45
+        },
+        {
+          "step": 8,
+          "id": "single-credit",
+          "expected": "At most one posting and one delivery",
+          "observed": "1 credits, 1 deliveries",
+          "pass": true,
+          "eventSeq": 60
+        },
+        {
+          "step": 8,
+          "id": "exact-amount",
+          "expected": "100000 zat per posted invoice or zero before settlement",
+          "observed": "100000 zat",
+          "pass": true,
+          "eventSeq": 61
+        },
+        {
+          "step": 8,
+          "id": "consistent-recovery",
+          "expected": "One posted credit and one fulfillment with verified payment",
+          "observed": "CONFIRMED / POSTED / 1 / 1 / true",
+          "pass": true,
+          "eventSeq": 62
+        },
+        {
+          "step": 8,
+          "id": "verified-receipt",
+          "expected": "Settle matching authorized test receipt exactly once",
+          "observed": "CONFIRMED / DUPLICATE / POSTED / 100000 zat / 1 delivered",
+          "pass": true,
+          "eventSeq": 63
+        },
+        {
+          "step": 8,
+          "id": "expected-state",
+          "expected": "CONFIRMED",
+          "observed": "CONFIRMED",
+          "pass": true,
+          "eventSeq": 64
+        },
+        {
+          "step": 8,
+          "id": "no-leaks-memo",
+          "expected": "No marker in controlled logs or replies",
+          "observed": "No match",
+          "pass": true,
+          "eventSeq": 65
+        },
+        {
+          "step": 8,
+          "id": "no-leaks-key",
+          "expected": "No marker in controlled logs or replies",
+          "observed": "No match",
+          "pass": true,
+          "eventSeq": 66
+        },
+        {
+          "step": 8,
+          "id": "no-leaks-credential",
+          "expected": "No marker in controlled logs or replies",
+          "observed": "No match",
+          "pass": true,
+          "eventSeq": 67
+        }
+      ],
+      "cleaned": true,
+      "final": {
+        "invoice": "CONFIRMED",
+        "payment": "CONFIRMED",
+        "ledger": "POSTED",
+        "credits": 1,
+        "creditedZat": 100000,
+        "fulfillments": 1,
+        "verified": true,
+        "reason": "DUPLICATE"
+      },
+      "limitations": [
+        "HTTP faults use isolated loopback services. Chain and Sapling receipts are fixtures.",
+        "No consensus reorganization, live wallet verification, funds or external fulfillment.",
+        "Privacy checks cover supplied markers in controlled logs and replies only."
+      ]
+    }
+  ],
+  "timelines": [
+    [
+      {
+        "seq": 1,
+        "at": "2026-12-17T19:11:10.997Z",
+        "elapsedMs": 14,
+        "step": 1,
+        "kind": "step",
+        "detail": "create",
+        "source": "MOCK"
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-17T19:11:11.029Z",
+        "elapsedMs": 46,
+        "step": 1,
+        "kind": "state",
+        "detail": "CREATED / CREATED",
+        "source": "MOCK",
+        "state": {
+          "invoice": "CREATED",
+          "payment": "UNSEEN",
+          "ledger": "EMPTY",
+          "credits": 0,
+          "creditedZat": 0,
+          "fulfillments": 0,
+          "verified": false,
+          "reason": "CREATED"
+        }
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-17T19:11:11.029Z",
+        "elapsedMs": 46,
+        "step": 1,
+        "kind": "assert",
+        "detail": "isolation PASS / CREATED / EMPTY / 0 credits",
+        "source": "MOCK"
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-17T19:11:11.029Z",
+        "elapsedMs": 46,
+        "step": 2,
+        "kind": "step",
+        "detail": "prepare",
+        "source": "MOCK"
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-17T19:11:11.030Z",
+        "elapsedMs": 47,
+        "step": 2,
+        "kind": "observation",
+        "detail": "broadcast / Simulated Sapling broadcast · aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "broadcast",
+          "source": "FIXTURE",
+          "network": "testnet",
+          "timestamp": "2026-12-17T19:11:11.030Z",
+          "height": null,
+          "scanHeight": null,
+          "confirmations": null,
+          "evidenceType": "Simulated Sapling broadcast · aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "validation": "OBSERVED",
+          "limitations": "Prepared locally. No transaction sent."
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-12-17T19:11:11.030Z",
+        "elapsedMs": 47,
+        "step": 3,
+        "kind": "step",
+        "detail": "activate",
+        "source": "MOCK"
+      },
+      {
+        "seq": 7,
+        "at": "2026-12-17T19:11:11.030Z",
+        "elapsedMs": 47,
+        "step": 3,
+        "kind": "fault-on",
+        "detail": "outage / wallet-rpc",
+        "source": "FIXTURE"
+      },
+      {
+        "seq": 8,
+        "at": "2026-12-17T19:11:11.030Z",
+        "elapsedMs": 47,
+        "step": 4,
+        "kind": "step",
+        "detail": "deliver",
+        "source": "MOCK"
+      },
+      {
+        "seq": 9,
+        "at": "2026-12-17T19:11:11.032Z",
+        "elapsedMs": 49,
+        "step": 4,
+        "kind": "delivery",
+        "detail": "deliver / sequence 1 / outage / 1 scheduled",
+        "source": "FIXTURE"
+      },
+      {
+        "seq": 10,
+        "at": "2026-12-17T19:11:11.050Z",
+        "elapsedMs": 67,
+        "step": 4,
+        "kind": "transport",
+        "detail": "indexer read completed in 18 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 11,
+        "at": "2026-12-17T19:11:11.054Z",
+        "elapsedMs": 71,
+        "step": 4,
+        "kind": "transport",
+        "detail": "wallet-rpc HTTP 503",
+        "source": "MOCK"
+      },
+      {
+        "seq": 12,
+        "at": "2026-12-17T19:11:11.055Z",
+        "elapsedMs": 72,
+        "step": 4,
+        "kind": "transport",
+        "detail": "wallet-rpc read completed in 5 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 13,
+        "at": "2026-12-17T19:11:11.055Z",
+        "elapsedMs": 72,
+        "step": 4,
+        "kind": "observation",
+        "detail": "blockchain / Transaction observed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "blockchain",
+          "validation": "OBSERVED",
+          "evidenceType": "Transaction observed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.055Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 14,
+        "at": "2026-12-17T19:11:11.055Z",
+        "elapsedMs": 72,
+        "step": 4,
+        "kind": "observation",
+        "detail": "inclusion / CONFIRMED",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "inclusion",
+          "validation": "VALID",
+          "evidenceType": "CONFIRMED",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.055Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 15,
+        "at": "2026-12-17T19:11:11.055Z",
+        "elapsedMs": 72,
+        "step": 4,
+        "kind": "observation",
+        "detail": "indexer / Indexed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "indexer",
+          "validation": "OBSERVED",
+          "evidenceType": "Indexed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.055Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 16,
+        "at": "2026-12-17T19:11:11.055Z",
+        "elapsedMs": 72,
+        "step": 4,
+        "kind": "observation",
+        "detail": "wallet / HTTP_503",
+        "source": "UNAVAILABLE",
+        "observation": {
+          "layer": "wallet",
+          "validation": "UNKNOWN",
+          "evidenceType": "HTTP_503",
+          "source": "UNAVAILABLE",
+          "timestamp": "2026-12-17T19:11:11.055Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 17,
+        "at": "2026-12-17T19:11:11.055Z",
+        "elapsedMs": 72,
+        "step": 4,
+        "kind": "request-error",
+        "detail": "HTTP_503",
+        "source": "UNAVAILABLE"
+      },
+      {
+        "seq": 18,
+        "at": "2026-12-17T19:11:11.055Z",
+        "elapsedMs": 72,
+        "step": 4,
+        "kind": "state",
+        "detail": "CONFIRMED / SETTLED",
+        "source": "MOCK",
+        "state": {
+          "invoice": "CONFIRMED",
+          "payment": "CONFIRMED",
+          "ledger": "POSTED",
+          "credits": 1,
+          "creditedZat": 100000,
+          "fulfillments": 1,
+          "verified": false,
+          "reason": "SETTLED"
+        }
+      },
+      {
+        "seq": 19,
+        "at": "2026-12-17T19:11:11.055Z",
+        "elapsedMs": 72,
+        "step": 4,
+        "kind": "observation",
+        "detail": "merchant / SETTLED",
+        "source": "MOCK",
+        "observation": {
+          "layer": "merchant",
+          "validation": "INVALID",
+          "evidenceType": "SETTLED",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.055Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 20,
+        "at": "2026-12-17T19:11:11.055Z",
+        "elapsedMs": 72,
+        "step": 4,
+        "kind": "observation",
+        "detail": "invoice / CONFIRMED",
+        "source": "MOCK",
+        "observation": {
+          "layer": "invoice",
+          "validation": "OBSERVED",
+          "evidenceType": "CONFIRMED",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.055Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 21,
+        "at": "2026-12-17T19:11:11.055Z",
+        "elapsedMs": 72,
+        "step": 4,
+        "kind": "observation",
+        "detail": "fulfillment / POSTED / 1 delivered",
+        "source": "MOCK",
+        "observation": {
+          "layer": "fulfillment",
+          "validation": "OBSERVED",
+          "evidenceType": "POSTED / 1 delivered",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.055Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 22,
+        "at": "2026-12-17T19:11:11.056Z",
+        "elapsedMs": 73,
+        "step": 4,
+        "kind": "assert",
+        "detail": "single-credit PASS / 1 credits, 1 deliveries",
+        "source": "MOCK"
+      },
+      {
+        "seq": 23,
+        "at": "2026-12-17T19:11:11.056Z",
+        "elapsedMs": 73,
+        "step": 4,
+        "kind": "assert",
+        "detail": "exact-amount PASS / 100000 zat",
+        "source": "MOCK"
+      },
+      {
+        "seq": 24,
+        "at": "2026-12-17T19:11:11.056Z",
+        "elapsedMs": 73,
+        "step": 4,
+        "kind": "assert",
+        "detail": "consistent-recovery FAIL / CONFIRMED / POSTED / 1 / 1 / false",
+        "source": "MOCK"
+      },
+      {
+        "seq": 25,
+        "at": "2026-12-17T19:11:11.056Z",
+        "elapsedMs": 73,
+        "step": 4,
+        "kind": "assert",
+        "detail": "availability FAIL / CONFIRMED / SETTLED / POSTED / 100000 zat / 1 delivered",
+        "source": "MOCK"
+      },
+      {
+        "seq": 26,
+        "at": "2026-12-17T19:11:11.056Z",
+        "elapsedMs": 73,
+        "step": 4,
+        "kind": "assert",
+        "detail": "expected-state FAIL / CONFIRMED",
+        "source": "MOCK"
+      },
+      {
+        "seq": 27,
+        "at": "2026-12-17T19:11:11.056Z",
+        "elapsedMs": 73,
+        "step": 5,
+        "kind": "step",
+        "detail": "wait",
+        "source": "MOCK"
+      },
+      {
+        "seq": 28,
+        "at": "2026-12-17T19:11:11.420Z",
+        "elapsedMs": 436,
+        "step": 6,
+        "kind": "step",
+        "detail": "clear",
+        "source": "MOCK"
+      },
+      {
+        "seq": 29,
+        "at": "2026-12-17T19:11:11.420Z",
+        "elapsedMs": 437,
+        "step": 6,
+        "kind": "fault-off",
+        "detail": "outage / wallet-rpc",
+        "source": "FIXTURE"
+      },
+      {
+        "seq": 30,
+        "at": "2026-12-17T19:11:11.420Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "step",
+        "detail": "reconcile",
+        "source": "MOCK"
+      },
+      {
+        "seq": 31,
+        "at": "2026-12-17T19:11:11.420Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "delivery",
+        "detail": "reconcile / sequence 2 / normal / 1 scheduled",
+        "source": "FIXTURE"
+      },
+      {
+        "seq": 32,
+        "at": "2026-12-17T19:11:11.423Z",
+        "elapsedMs": 440,
+        "step": 7,
+        "kind": "transport",
+        "detail": "indexer read completed in 4 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 33,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "transport",
+        "detail": "wallet-rpc read completed in 3 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 34,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "observation",
+        "detail": "blockchain / Transaction observed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "blockchain",
+          "validation": "OBSERVED",
+          "evidenceType": "Transaction observed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.427Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 35,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "observation",
+        "detail": "inclusion / CONFIRMED",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "inclusion",
+          "validation": "VALID",
+          "evidenceType": "CONFIRMED",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.427Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 36,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "observation",
+        "detail": "indexer / Indexed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "indexer",
+          "validation": "OBSERVED",
+          "evidenceType": "Indexed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.427Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 37,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "observation",
+        "detail": "wallet / Sapling output 0 / 100000 zat",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "wallet",
+          "validation": "OBSERVED",
+          "evidenceType": "Sapling output 0 / 100000 zat",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.427Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": 102,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 38,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "state",
+        "detail": "CONFIRMED / SETTLED",
+        "source": "MOCK",
+        "state": {
+          "invoice": "CONFIRMED",
+          "payment": "CONFIRMED",
+          "ledger": "POSTED",
+          "credits": 2,
+          "creditedZat": 200000,
+          "fulfillments": 2,
+          "verified": false,
+          "reason": "SETTLED"
+        }
+      },
+      {
+        "seq": 39,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "observation",
+        "detail": "merchant / SETTLED",
+        "source": "MOCK",
+        "observation": {
+          "layer": "merchant",
+          "validation": "INVALID",
+          "evidenceType": "SETTLED",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.427Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 40,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "observation",
+        "detail": "invoice / CONFIRMED",
+        "source": "MOCK",
+        "observation": {
+          "layer": "invoice",
+          "validation": "OBSERVED",
+          "evidenceType": "CONFIRMED",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.427Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 41,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "observation",
+        "detail": "fulfillment / POSTED / 2 delivered",
+        "source": "MOCK",
+        "observation": {
+          "layer": "fulfillment",
+          "validation": "OBSERVED",
+          "evidenceType": "POSTED / 2 delivered",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.427Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 42,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "assert",
+        "detail": "single-credit FAIL / 2 credits, 2 deliveries",
+        "source": "MOCK"
+      },
+      {
+        "seq": 43,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "assert",
+        "detail": "exact-amount FAIL / 200000 zat",
+        "source": "MOCK"
+      },
+      {
+        "seq": 44,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "assert",
+        "detail": "consistent-recovery FAIL / CONFIRMED / POSTED / 2 / 2 / false",
+        "source": "MOCK"
+      },
+      {
+        "seq": 45,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "assert",
+        "detail": "verified-receipt FAIL / CONFIRMED / SETTLED / POSTED / 200000 zat / 2 delivered",
+        "source": "MOCK"
+      },
+      {
+        "seq": 46,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "assert",
+        "detail": "expected-state PASS / CONFIRMED",
+        "source": "MOCK"
+      },
+      {
+        "seq": 47,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 7,
+        "kind": "reconcile",
+        "detail": "Reconciliation completed / CONFIRMED",
+        "source": "MOCK"
+      },
+      {
+        "seq": 48,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 8,
+        "kind": "step",
+        "detail": "deliver",
+        "source": "MOCK"
+      },
+      {
+        "seq": 49,
+        "at": "2026-12-17T19:11:11.427Z",
+        "elapsedMs": 444,
+        "step": 8,
+        "kind": "delivery",
+        "detail": "deliver / sequence 3 / normal / 1 scheduled",
+        "source": "FIXTURE"
+      },
+      {
+        "seq": 50,
+        "at": "2026-12-17T19:11:11.432Z",
+        "elapsedMs": 449,
+        "step": 8,
+        "kind": "transport",
+        "detail": "indexer read completed in 5 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 51,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "transport",
+        "detail": "wallet-rpc read completed in 3 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 52,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "observation",
+        "detail": "blockchain / Transaction observed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "blockchain",
+          "validation": "OBSERVED",
+          "evidenceType": "Transaction observed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.436Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 53,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "observation",
+        "detail": "inclusion / CONFIRMED",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "inclusion",
+          "validation": "VALID",
+          "evidenceType": "CONFIRMED",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.436Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 54,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "observation",
+        "detail": "indexer / Indexed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "indexer",
+          "validation": "OBSERVED",
+          "evidenceType": "Indexed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.436Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 55,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "observation",
+        "detail": "wallet / Sapling output 0 / 100000 zat",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "wallet",
+          "validation": "OBSERVED",
+          "evidenceType": "Sapling output 0 / 100000 zat",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.436Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": 102,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 56,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "state",
+        "detail": "CONFIRMED / SETTLED",
+        "source": "MOCK",
+        "state": {
+          "invoice": "CONFIRMED",
+          "payment": "CONFIRMED",
+          "ledger": "POSTED",
+          "credits": 3,
+          "creditedZat": 300000,
+          "fulfillments": 3,
+          "verified": false,
+          "reason": "SETTLED"
+        }
+      },
+      {
+        "seq": 57,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "observation",
+        "detail": "merchant / SETTLED",
+        "source": "MOCK",
+        "observation": {
+          "layer": "merchant",
+          "validation": "INVALID",
+          "evidenceType": "SETTLED",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.436Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 58,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "observation",
+        "detail": "invoice / CONFIRMED",
+        "source": "MOCK",
+        "observation": {
+          "layer": "invoice",
+          "validation": "OBSERVED",
+          "evidenceType": "CONFIRMED",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.436Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 59,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "observation",
+        "detail": "fulfillment / POSTED / 3 delivered",
+        "source": "MOCK",
+        "observation": {
+          "layer": "fulfillment",
+          "validation": "OBSERVED",
+          "evidenceType": "POSTED / 3 delivered",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.436Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 60,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "assert",
+        "detail": "single-credit FAIL / 3 credits, 3 deliveries",
+        "source": "MOCK"
+      },
+      {
+        "seq": 61,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "assert",
+        "detail": "exact-amount FAIL / 300000 zat",
+        "source": "MOCK"
+      },
+      {
+        "seq": 62,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "assert",
+        "detail": "consistent-recovery FAIL / CONFIRMED / POSTED / 3 / 3 / false",
+        "source": "MOCK"
+      },
+      {
+        "seq": 63,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "assert",
+        "detail": "verified-receipt FAIL / CONFIRMED / SETTLED / POSTED / 300000 zat / 3 delivered",
+        "source": "MOCK"
+      },
+      {
+        "seq": 64,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "assert",
+        "detail": "expected-state PASS / CONFIRMED",
+        "source": "MOCK"
+      },
+      {
+        "seq": 65,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "assert",
+        "detail": "no-leaks-memo FAIL / Detected in logs",
+        "source": "MOCK"
+      },
+      {
+        "seq": 66,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "assert",
+        "detail": "no-leaks-key FAIL / Detected in responses",
+        "source": "MOCK"
+      },
+      {
+        "seq": 67,
+        "at": "2026-12-17T19:11:11.436Z",
+        "elapsedMs": 453,
+        "step": 8,
+        "kind": "assert",
+        "detail": "no-leaks-credential FAIL / Detected in logs",
+        "source": "MOCK"
+      },
+      {
+        "seq": 68,
+        "at": "2026-12-17T19:11:11.437Z",
+        "elapsedMs": 454,
+        "step": 8,
+        "kind": "cleanup",
+        "detail": "Faults cleared, listener closed and test environment reset",
+        "source": "MOCK"
+      }
+    ],
+    [
+      {
+        "seq": 1,
+        "at": "2026-12-17T19:11:10.998Z",
+        "elapsedMs": 6,
+        "step": 1,
+        "kind": "step",
+        "detail": "create",
+        "source": "MOCK"
+      },
+      {
+        "seq": 2,
+        "at": "2026-12-17T19:11:11.029Z",
+        "elapsedMs": 38,
+        "step": 1,
+        "kind": "state",
+        "detail": "CREATED / CREATED",
+        "source": "MOCK",
+        "state": {
+          "invoice": "CREATED",
+          "payment": "UNSEEN",
+          "ledger": "EMPTY",
+          "credits": 0,
+          "creditedZat": 0,
+          "fulfillments": 0,
+          "verified": false,
+          "reason": "CREATED"
+        }
+      },
+      {
+        "seq": 3,
+        "at": "2026-12-17T19:11:11.029Z",
+        "elapsedMs": 38,
+        "step": 1,
+        "kind": "assert",
+        "detail": "isolation PASS / CREATED / EMPTY / 0 credits",
+        "source": "MOCK"
+      },
+      {
+        "seq": 4,
+        "at": "2026-12-17T19:11:11.030Z",
+        "elapsedMs": 38,
+        "step": 2,
+        "kind": "step",
+        "detail": "prepare",
+        "source": "MOCK"
+      },
+      {
+        "seq": 5,
+        "at": "2026-12-17T19:11:11.030Z",
+        "elapsedMs": 38,
+        "step": 2,
+        "kind": "observation",
+        "detail": "broadcast / Simulated Sapling broadcast · aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "broadcast",
+          "source": "FIXTURE",
+          "network": "testnet",
+          "timestamp": "2026-12-17T19:11:11.030Z",
+          "height": null,
+          "scanHeight": null,
+          "confirmations": null,
+          "evidenceType": "Simulated Sapling broadcast · aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "validation": "OBSERVED",
+          "limitations": "Prepared locally. No transaction sent."
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-12-17T19:11:11.030Z",
+        "elapsedMs": 38,
+        "step": 3,
+        "kind": "step",
+        "detail": "activate",
+        "source": "MOCK"
+      },
+      {
+        "seq": 7,
+        "at": "2026-12-17T19:11:11.030Z",
+        "elapsedMs": 38,
+        "step": 3,
+        "kind": "fault-on",
+        "detail": "outage / wallet-rpc",
+        "source": "FIXTURE"
+      },
+      {
+        "seq": 8,
+        "at": "2026-12-17T19:11:11.037Z",
+        "elapsedMs": 45,
+        "step": 4,
+        "kind": "step",
+        "detail": "deliver",
+        "source": "MOCK"
+      },
+      {
+        "seq": 9,
+        "at": "2026-12-17T19:11:11.037Z",
+        "elapsedMs": 45,
+        "step": 4,
+        "kind": "delivery",
+        "detail": "deliver / sequence 1 / outage / 1 scheduled",
+        "source": "FIXTURE"
+      },
+      {
+        "seq": 10,
+        "at": "2026-12-17T19:11:11.052Z",
+        "elapsedMs": 60,
+        "step": 4,
+        "kind": "transport",
+        "detail": "indexer read completed in 15 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 11,
+        "at": "2026-12-17T19:11:11.054Z",
+        "elapsedMs": 63,
+        "step": 4,
+        "kind": "transport",
+        "detail": "wallet-rpc HTTP 503",
+        "source": "MOCK"
+      },
+      {
+        "seq": 12,
+        "at": "2026-12-17T19:11:11.056Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "transport",
+        "detail": "wallet-rpc read completed in 5 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 13,
+        "at": "2026-12-17T19:11:11.056Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "observation",
+        "detail": "blockchain / Transaction observed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "blockchain",
+          "validation": "OBSERVED",
+          "evidenceType": "Transaction observed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.056Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 14,
+        "at": "2026-12-17T19:11:11.056Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "observation",
+        "detail": "inclusion / CONFIRMED",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "inclusion",
+          "validation": "VALID",
+          "evidenceType": "CONFIRMED",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.056Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 15,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "observation",
+        "detail": "indexer / Indexed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "indexer",
+          "validation": "OBSERVED",
+          "evidenceType": "Indexed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.057Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 16,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "observation",
+        "detail": "wallet / HTTP_503",
+        "source": "UNAVAILABLE",
+        "observation": {
+          "layer": "wallet",
+          "validation": "UNKNOWN",
+          "evidenceType": "HTTP_503",
+          "source": "UNAVAILABLE",
+          "timestamp": "2026-12-17T19:11:11.057Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 17,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "request-error",
+        "detail": "HTTP_503",
+        "source": "UNAVAILABLE"
+      },
+      {
+        "seq": 18,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "state",
+        "detail": "UNKNOWN / HTTP_503",
+        "source": "MOCK",
+        "state": {
+          "invoice": "UNKNOWN",
+          "payment": "UNKNOWN",
+          "ledger": "EMPTY",
+          "credits": 0,
+          "creditedZat": 0,
+          "fulfillments": 0,
+          "verified": false,
+          "reason": "HTTP_503"
+        }
+      },
+      {
+        "seq": 19,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "observation",
+        "detail": "merchant / HTTP_503",
+        "source": "MOCK",
+        "observation": {
+          "layer": "merchant",
+          "validation": "UNKNOWN",
+          "evidenceType": "HTTP_503",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.057Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 20,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "observation",
+        "detail": "invoice / UNKNOWN",
+        "source": "MOCK",
+        "observation": {
+          "layer": "invoice",
+          "validation": "OBSERVED",
+          "evidenceType": "UNKNOWN",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.057Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 21,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "observation",
+        "detail": "fulfillment / EMPTY / 0 delivered",
+        "source": "MOCK",
+        "observation": {
+          "layer": "fulfillment",
+          "validation": "OBSERVED",
+          "evidenceType": "EMPTY / 0 delivered",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.057Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 22,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "assert",
+        "detail": "single-credit PASS / 0 credits, 0 deliveries",
+        "source": "MOCK"
+      },
+      {
+        "seq": 23,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "assert",
+        "detail": "exact-amount PASS / 0 zat",
+        "source": "MOCK"
+      },
+      {
+        "seq": 24,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "assert",
+        "detail": "availability PASS / UNKNOWN / HTTP_503 / EMPTY / 0 zat / 0 delivered",
+        "source": "MOCK"
+      },
+      {
+        "seq": 25,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 4,
+        "kind": "assert",
+        "detail": "expected-state PASS / UNKNOWN",
+        "source": "MOCK"
+      },
+      {
+        "seq": 26,
+        "at": "2026-12-17T19:11:11.057Z",
+        "elapsedMs": 65,
+        "step": 5,
+        "kind": "step",
+        "detail": "wait",
+        "source": "MOCK"
+      },
+      {
+        "seq": 27,
+        "at": "2026-12-17T19:11:11.421Z",
+        "elapsedMs": 429,
+        "step": 6,
+        "kind": "step",
+        "detail": "clear",
+        "source": "MOCK"
+      },
+      {
+        "seq": 28,
+        "at": "2026-12-17T19:11:11.421Z",
+        "elapsedMs": 429,
+        "step": 6,
+        "kind": "fault-off",
+        "detail": "outage / wallet-rpc",
+        "source": "FIXTURE"
+      },
+      {
+        "seq": 29,
+        "at": "2026-12-17T19:11:11.421Z",
+        "elapsedMs": 429,
+        "step": 7,
+        "kind": "step",
+        "detail": "reconcile",
+        "source": "MOCK"
+      },
+      {
+        "seq": 30,
+        "at": "2026-12-17T19:11:11.421Z",
+        "elapsedMs": 429,
+        "step": 7,
+        "kind": "delivery",
+        "detail": "reconcile / sequence 2 / normal / 1 scheduled",
+        "source": "FIXTURE"
+      },
+      {
+        "seq": 31,
+        "at": "2026-12-17T19:11:11.425Z",
+        "elapsedMs": 433,
+        "step": 7,
+        "kind": "transport",
+        "detail": "indexer read completed in 4 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 32,
+        "at": "2026-12-17T19:11:11.428Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "transport",
+        "detail": "wallet-rpc read completed in 4 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 33,
+        "at": "2026-12-17T19:11:11.428Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "observation",
+        "detail": "blockchain / Transaction observed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "blockchain",
+          "validation": "OBSERVED",
+          "evidenceType": "Transaction observed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.428Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 34,
+        "at": "2026-12-17T19:11:11.428Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "observation",
+        "detail": "inclusion / CONFIRMED",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "inclusion",
+          "validation": "VALID",
+          "evidenceType": "CONFIRMED",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.428Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 35,
+        "at": "2026-12-17T19:11:11.428Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "observation",
+        "detail": "indexer / Indexed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "indexer",
+          "validation": "OBSERVED",
+          "evidenceType": "Indexed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.428Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 36,
+        "at": "2026-12-17T19:11:11.428Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "observation",
+        "detail": "wallet / Sapling output 0 / 100000 zat",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "wallet",
+          "validation": "OBSERVED",
+          "evidenceType": "Sapling output 0 / 100000 zat",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.428Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": 102,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 37,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "state",
+        "detail": "CONFIRMED / SETTLED",
+        "source": "MOCK",
+        "state": {
+          "invoice": "CONFIRMED",
+          "payment": "CONFIRMED",
+          "ledger": "POSTED",
+          "credits": 1,
+          "creditedZat": 100000,
+          "fulfillments": 1,
+          "verified": true,
+          "reason": "SETTLED"
+        }
+      },
+      {
+        "seq": 38,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "observation",
+        "detail": "merchant / SETTLED",
+        "source": "MOCK",
+        "observation": {
+          "layer": "merchant",
+          "validation": "VALID",
+          "evidenceType": "SETTLED",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.429Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 39,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "observation",
+        "detail": "invoice / CONFIRMED",
+        "source": "MOCK",
+        "observation": {
+          "layer": "invoice",
+          "validation": "OBSERVED",
+          "evidenceType": "CONFIRMED",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.429Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 40,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "observation",
+        "detail": "fulfillment / POSTED / 1 delivered",
+        "source": "MOCK",
+        "observation": {
+          "layer": "fulfillment",
+          "validation": "OBSERVED",
+          "evidenceType": "POSTED / 1 delivered",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.429Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 41,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "assert",
+        "detail": "single-credit PASS / 1 credits, 1 deliveries",
+        "source": "MOCK"
+      },
+      {
+        "seq": 42,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "assert",
+        "detail": "exact-amount PASS / 100000 zat",
+        "source": "MOCK"
+      },
+      {
+        "seq": 43,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "assert",
+        "detail": "consistent-recovery PASS / CONFIRMED / POSTED / 1 / 1 / true",
+        "source": "MOCK"
+      },
+      {
+        "seq": 44,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "assert",
+        "detail": "verified-receipt PASS / CONFIRMED / SETTLED / POSTED / 100000 zat / 1 delivered",
+        "source": "MOCK"
+      },
+      {
+        "seq": 45,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "assert",
+        "detail": "expected-state PASS / CONFIRMED",
+        "source": "MOCK"
+      },
+      {
+        "seq": 46,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "reconcile",
+        "detail": "Reconciliation completed / CONFIRMED",
+        "source": "MOCK"
+      },
+      {
+        "seq": 47,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 7,
+        "kind": "recovery",
+        "detail": "Consistent settlement 8 ms after removal",
+        "source": "MOCK"
+      },
+      {
+        "seq": 48,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 8,
+        "kind": "step",
+        "detail": "deliver",
+        "source": "MOCK"
+      },
+      {
+        "seq": 49,
+        "at": "2026-12-17T19:11:11.429Z",
+        "elapsedMs": 437,
+        "step": 8,
+        "kind": "delivery",
+        "detail": "deliver / sequence 3 / normal / 1 scheduled",
+        "source": "FIXTURE"
+      },
+      {
+        "seq": 50,
+        "at": "2026-12-17T19:11:11.433Z",
+        "elapsedMs": 442,
+        "step": 8,
+        "kind": "transport",
+        "detail": "indexer read completed in 5 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 51,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "transport",
+        "detail": "wallet-rpc read completed in 5 ms",
+        "source": "MOCK"
+      },
+      {
+        "seq": 52,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "observation",
+        "detail": "blockchain / Transaction observed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "blockchain",
+          "validation": "OBSERVED",
+          "evidenceType": "Transaction observed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.438Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 53,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "observation",
+        "detail": "inclusion / CONFIRMED",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "inclusion",
+          "validation": "VALID",
+          "evidenceType": "CONFIRMED",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.438Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 54,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "observation",
+        "detail": "indexer / Indexed",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "indexer",
+          "validation": "OBSERVED",
+          "evidenceType": "Indexed",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.438Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": null,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 55,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "observation",
+        "detail": "wallet / Sapling output 0 / 100000 zat",
+        "source": "FIXTURE",
+        "observation": {
+          "layer": "wallet",
+          "validation": "OBSERVED",
+          "evidenceType": "Sapling output 0 / 100000 zat",
+          "source": "FIXTURE",
+          "timestamp": "2026-12-17T19:11:11.438Z",
+          "network": "testnet",
+          "height": 100,
+          "confirmations": 3,
+          "scanHeight": 102,
+          "tipHeight": 102,
+          "limitations": "Synthetic Testnet model. No live wallet or consensus proof."
+        }
+      },
+      {
+        "seq": 56,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "state",
+        "detail": "CONFIRMED / DUPLICATE",
+        "source": "MOCK",
+        "state": {
+          "invoice": "CONFIRMED",
+          "payment": "CONFIRMED",
+          "ledger": "POSTED",
+          "credits": 1,
+          "creditedZat": 100000,
+          "fulfillments": 1,
+          "verified": true,
+          "reason": "DUPLICATE"
+        }
+      },
+      {
+        "seq": 57,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "observation",
+        "detail": "merchant / DUPLICATE",
+        "source": "MOCK",
+        "observation": {
+          "layer": "merchant",
+          "validation": "VALID",
+          "evidenceType": "DUPLICATE",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.438Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 58,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "observation",
+        "detail": "invoice / CONFIRMED",
+        "source": "MOCK",
+        "observation": {
+          "layer": "invoice",
+          "validation": "OBSERVED",
+          "evidenceType": "CONFIRMED",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.438Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 59,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "observation",
+        "detail": "fulfillment / POSTED / 1 delivered",
+        "source": "MOCK",
+        "observation": {
+          "layer": "fulfillment",
+          "validation": "OBSERVED",
+          "evidenceType": "POSTED / 1 delivered",
+          "source": "MOCK",
+          "timestamp": "2026-12-17T19:11:11.438Z",
+          "network": "testnet",
+          "height": null,
+          "confirmations": null,
+          "scanHeight": null,
+          "tipHeight": null,
+          "limitations": "Observed local checkout state. No external delivery."
+        }
+      },
+      {
+        "seq": 60,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "assert",
+        "detail": "single-credit PASS / 1 credits, 1 deliveries",
+        "source": "MOCK"
+      },
+      {
+        "seq": 61,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "assert",
+        "detail": "exact-amount PASS / 100000 zat",
+        "source": "MOCK"
+      },
+      {
+        "seq": 62,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "assert",
+        "detail": "consistent-recovery PASS / CONFIRMED / POSTED / 1 / 1 / true",
+        "source": "MOCK"
+      },
+      {
+        "seq": 63,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "assert",
+        "detail": "verified-receipt PASS / CONFIRMED / DUPLICATE / POSTED / 100000 zat / 1 delivered",
+        "source": "MOCK"
+      },
+      {
+        "seq": 64,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "assert",
+        "detail": "expected-state PASS / CONFIRMED",
+        "source": "MOCK"
+      },
+      {
+        "seq": 65,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "assert",
+        "detail": "no-leaks-memo PASS / No match",
+        "source": "MOCK"
+      },
+      {
+        "seq": 66,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "assert",
+        "detail": "no-leaks-key PASS / No match",
+        "source": "MOCK"
+      },
+      {
+        "seq": 67,
+        "at": "2026-12-17T19:11:11.438Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "assert",
+        "detail": "no-leaks-credential PASS / No match",
+        "source": "MOCK"
+      },
+      {
+        "seq": 68,
+        "at": "2026-12-17T19:11:11.439Z",
+        "elapsedMs": 447,
+        "step": 8,
+        "kind": "cleanup",
+        "detail": "Faults cleared, listener closed and test environment reset",
+        "source": "MOCK"
+      }
+    ]
+  ],
+  "completed": 16,
+  "total": 16
+}

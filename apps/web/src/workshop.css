@@ -1,0 +1,394 @@
+.row.justify-start {
+  justify-content: flex-start;
+}
+.row.items-end {
+  align-items: end;
+}
+.back {
+  font-size: 14px;
+  color: var(--secondary);
+  align-self: start;
+}
+.tabs {
+  display: inline-flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 3px;
+  background: var(--bg);
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  width: fit-content;
+}
+.tabs button,
+.radio-tab {
+  font: 500 14px / 1.4 var(--body);
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+  padding: 7px 14px;
+  color: var(--secondary);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.radio-tab input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.radio-tab:focus-within {
+  outline: 1px solid var(--info);
+}
+.tabs [aria-pressed="true"],
+.radio-tab:has(:checked),
+.radio-tab:hover {
+  background: #303030;
+  color: var(--fg);
+}
+.tabs [aria-pressed="true"]::after,
+.radio-tab:has(:checked)::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  background: var(--red);
+  animation: show 0.18s ease-out;
+}
+.pair,
+.scenario-work,
+.runner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+.scenario-work {
+  grid-template-columns: minmax(550px, 1.4fr) minmax(330px, 1fr);
+}
+.scenario-work:has(.builder[open]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.scenario-work:has(.builder[open]) .plan {
+  display: none;
+}
+.scenario-note {
+  font-size: 14px;
+  margin-top: -8px;
+}
+.fault-fields,
+.launch,
+.lookup {
+  display: flex;
+  align-items: end;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.fault-fields label,
+.launch label {
+  flex: 1 1 145px;
+}
+.launch {
+  padding-top: 19px;
+  border-top: 1px solid var(--line);
+  gap: 12px;
+}
+.launch button {
+  min-height: 43px;
+}
+.builder label {
+  flex: 1 1 135px;
+}
+.builder .row {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.builder .row button {
+  min-height: 43px;
+}
+.plan,
+.scenario-work > form {
+  align-self: stretch;
+}
+.plan ol {
+  max-height: 360px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.plan li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 46px 1fr auto;
+  min-height: 41px;
+  border-top: 1px solid var(--line);
+  font: 400 13px var(--mono);
+  gap: 10px;
+}
+.plan li > span {
+  color: var(--muted);
+  position: relative;
+}
+.plan li > span::after {
+  content: "";
+  height: 6px;
+  width: 6px;
+  background: var(--field-border);
+  top: calc(50% - 3px);
+  right: 3px;
+  position: absolute;
+}
+.plan b {
+  font-weight: 500;
+  text-transform: capitalize;
+}
+.plan li[data-action="activate"] > span::after {
+  background: var(--red);
+}
+.plan li[data-action="activate"] :is(b, code) {
+  color: var(--danger);
+}
+.plan li[data-action="clear"] > span::after {
+  background: var(--info);
+}
+.plan code {
+  font-size: 12px;
+  color: var(--secondary);
+}
+.results {
+  gap: 15px;
+}
+.results th,
+.results td,
+.differences th,
+.differences td {
+  padding-block: 10px;
+}
+:is(.results, .differences) table {
+  table-layout: fixed;
+}
+:is(.results, .differences) tr > :first-child {
+  width: 24%;
+}
+.results thead th:not(:first-child) {
+  font: 500 16px var(--body);
+  text-transform: capitalize;
+  letter-spacing: normal;
+  color: var(--fg);
+}
+.results .tag {
+  margin-left: 8px;
+}
+.results tbody td {
+  font-size: 15px;
+}
+.results > .scroll tbody tr:first-child td {
+  font: 600 32px var(--display);
+}
+.results > .scroll tbody tr:first-child td[data-status="FAIL"] {
+  color: var(--danger);
+}
+.results > .scroll tbody tr:first-child td[data-status="PASS"] {
+  color: var(--ok);
+}
+.terminal > .row {
+  padding: 0 0 12px;
+}
+.log,
+.evidence {
+  max-height: 385px;
+}
+.log {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 0 15px;
+}
+.log table {
+  min-width: 660px;
+}
+.log th,
+.evidence th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 1;
+}
+.evidence th {
+  background: var(--surface);
+}
+.log :is(th, td) {
+  font-size: 13px;
+  padding: 9px 10px;
+  vertical-align: top;
+}
+.log :is(th, td):not(:nth-child(5)) {
+  white-space: nowrap;
+  width: 1%;
+  color: var(--muted);
+}
+.log td:nth-child(3) {
+  text-transform: uppercase;
+}
+.log tr[data-level] td:is(:nth-child(3), :nth-child(4)) {
+  color: var(--level, var(--info));
+}
+.log [data-level="error"] {
+  --level: var(--danger);
+}
+.log [data-level="ok"] {
+  --level: var(--ok);
+}
+.log [data-level="warn"] {
+  --level: var(--warn);
+}
+.log details {
+  border: 0;
+}
+.log summary {
+  padding: 0;
+  font: inherit;
+}
+.log caption {
+  padding: 9px;
+  text-align: left;
+  font: 400 12px var(--mono);
+  color: var(--secondary);
+}
+#evidence .stack + .stack {
+  margin-top: 10px;
+}
+.evidence td {
+  padding-block: 10px;
+}
+.evidence td:nth-child(2) {
+  min-width: 230px;
+}
+.lookup label:first-child {
+  flex: 0 0 185px;
+}
+.lookup label:not(:first-child) {
+  flex: 1 1 210px;
+}
+.source-note {
+  font-size: 14px;
+}
+.inspection {
+  gap: 15px;
+}
+.inspection h3 {
+  margin-top: 10px;
+}
+.inspection dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  padding-block: 9px;
+}
+.inspection dt {
+  color: var(--secondary);
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+.inspection dd {
+  font: 500 14px var(--mono);
+  overflow-wrap: anywhere;
+}
+.inspection summary {
+  padding-bottom: 2px;
+}
+.inspection :is(details, section) code {
+  display: block;
+}
+.differences tr[data-changed="true"] th {
+  color: var(--warn);
+}
+.differences details {
+  border: 0;
+}
+.differences summary {
+  font-size: 13px;
+  padding-top: 6px;
+}
+.payment .stack {
+  gap: 15px;
+}
+.preview img {
+  align-self: center;
+}
+.preview pre {
+  max-height: 152px;
+}
+.runner {
+  grid-template-columns: minmax(320px, 1fr) minmax(0, 1.35fr);
+}
+.checks {
+  display: grid;
+  gap: 11px;
+}
+.checks label:hover {
+  color: var(--fg);
+}
+.runner form > fieldset > button {
+  width: 100%;
+}
+.findings summary {
+  padding: 16px 0;
+}
+.findings details[open] {
+  padding-bottom: 16px;
+}
+.findings details[open] > summary {
+  background: var(--hover);
+}
+.severity {
+  margin-left: auto;
+  color: var(--secondary);
+  font: 500 12px var(--mono);
+  text-transform: uppercase;
+}
+.severity[data-risk="HIGH"],
+.severity[data-risk="CRITICAL"] {
+  color: var(--danger);
+}
+.severity[data-risk="MEDIUM"] {
+  color: var(--warn);
+}
+@media (min-width: 1041px) and (max-height: 800px) {
+  .workspace {
+    padding-block-start: 28px;
+  }
+  .heading {
+    margin-bottom: 4px;
+  }
+  .runner fieldset {
+    gap: 15px;
+  }
+  .runner .checks {
+    gap: 9px;
+  }
+}
+@media (max-width: 1040px) {
+  .scenario-work,
+  .pair,
+  .runner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .checks .eyebrow {
+    grid-column: 1 / -1;
+  }
+  .runner form > fieldset > button {
+    width: fit-content;
+  }
+  .plan ol {
+    max-height: none;
+  }
+  .plan li {
+    min-height: 38px;
+  }
+}

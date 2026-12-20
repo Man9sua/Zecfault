@@ -1,0 +1,9 @@
+{
+  "name": "@zcash-studio/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@elemental-zcash/zaddr_wasm_parser": "0.2.0"
+  }
+}

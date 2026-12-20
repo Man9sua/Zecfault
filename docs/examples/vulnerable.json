@@ -1,0 +1,184 @@
+{
+  "application": "Vulnerable demo",
+  "version": "1.0.0",
+  "network": "testnet",
+  "timestamp": "2026-12-16T20:09:01.373Z",
+  "durationMs": 1.19,
+  "source": "FIXTURE",
+  "counts": {
+    "PASS": 0,
+    "FAIL": 8,
+    "SKIP": 0,
+    "ERROR": 0
+  },
+  "limitations": [
+    "Synthetic Testnet invoices and deterministic wallet fixtures. No on-chain payment was verified.",
+    "Only controlled logs and application responses are inspected. Marker checks have limited encoding coverage."
+  ],
+  "results": [
+    {
+      "id": "PRIV-001",
+      "name": "Shielded payment policy",
+      "severity": "HIGH",
+      "expected": "Accept the shielded control. Reject transparent or mixed transfers, missing receipts and recipient mismatches.",
+      "recommendation": "Require an incoming wallet output bound to the invoice and enforce the configured structure policy.",
+      "status": "FAIL",
+      "durationMs": 0.38,
+      "observed": "1 of 6 policy assertions held",
+      "evidence": [
+        "transparent request rejected: false",
+        "transparent transfer rejected: false",
+        "mixed transfer rejected: false",
+        "missing receipt rejected: false",
+        "other recipient rejected: false",
+        "valid control credited: true"
+      ],
+      "source": "FIXTURE",
+      "limitations": [
+        "Synthetic Testnet invoices and deterministic wallet fixtures. No on-chain payment was verified.",
+        "Only controlled logs and application responses are inspected. Marker checks have limited encoding coverage."
+      ]
+    },
+    {
+      "id": "PRIV-002",
+      "name": "Memo leakage",
+      "severity": "HIGH",
+      "expected": "A synthetic memo stays out of captured responses and logs.",
+      "recommendation": "Omit memos and derived encodings from diagnostics and responses.",
+      "status": "FAIL",
+      "durationMs": 0.31,
+      "observed": "Marker in logs: true, in responses: false",
+      "evidence": [
+        "Controlled logs inspected: 4",
+        "Captured responses: 4, direct replies: 4",
+        "CONFIRMED / 1 credits / 100000 zat"
+      ],
+      "source": "FIXTURE",
+      "limitations": [
+        "Synthetic Testnet invoices and deterministic wallet fixtures. No on-chain payment was verified.",
+        "Only controlled logs and application responses are inspected. Marker checks have limited encoding coverage."
+      ]
+    },
+    {
+      "id": "PRIV-003",
+      "name": "Network validation",
+      "severity": "HIGH",
+      "expected": "Reject wrong-network requests and evidence. Accept the Testnet control.",
+      "recommendation": "Bind the configured network to every invoice, address and wallet evidence.",
+      "status": "FAIL",
+      "durationMs": 0.07,
+      "observed": "Wrong network accepted on create: true",
+      "evidence": [
+        "Evidence rejected: false",
+        "Testnet control credited: true"
+      ],
+      "source": "FIXTURE",
+      "limitations": [
+        "Synthetic Testnet invoices and deterministic wallet fixtures. No on-chain payment was verified.",
+        "Only controlled logs and application responses are inspected. Marker checks have limited encoding coverage."
+      ]
+    },
+    {
+      "id": "PRIV-004",
+      "name": "Address validation",
+      "severity": "HIGH",
+      "expected": "Reject malformed, Sprout and cross-network recipients while allowing valid addresses.",
+      "recommendation": "Validate the checksum, network and receiver type with a Zcash address parser.",
+      "status": "FAIL",
+      "durationMs": 0.03,
+      "observed": "3 of 3 invalid requests accepted",
+      "evidence": [
+        "Malformed accepted: true",
+        "Sprout accepted: true",
+        "Cross-network accepted: true"
+      ],
+      "source": "FIXTURE",
+      "limitations": [
+        "Synthetic Testnet invoices and deterministic wallet fixtures. No on-chain payment was verified.",
+        "Only controlled logs and application responses are inspected. Marker checks have limited encoding coverage."
+      ]
+    },
+    {
+      "id": "PRIV-005",
+      "name": "Key exposure",
+      "severity": "HIGH",
+      "expected": "A synthetic secret stays out of captured responses and logs.",
+      "recommendation": "Remove debug configuration from response bodies. Log only approved fields.",
+      "status": "FAIL",
+      "durationMs": 0.15,
+      "observed": "Marker in logs: false, in responses: true",
+      "evidence": [
+        "Controlled logs inspected: 4",
+        "Captured responses: 4, direct replies: 4",
+        "CONFIRMED / 1 credits / 100000 zat"
+      ],
+      "source": "FIXTURE",
+      "limitations": [
+        "Synthetic Testnet invoices and deterministic wallet fixtures. No on-chain payment was verified.",
+        "Only controlled logs and application responses are inspected. Marker checks have limited encoding coverage."
+      ]
+    },
+    {
+      "id": "PAY-001",
+      "name": "Duplicate payment",
+      "severity": "HIGH",
+      "expected": "One output produces exactly one credit, including across invoices.",
+      "recommendation": "Atomically claim network, TXID, pool and output index before crediting.",
+      "status": "FAIL",
+      "durationMs": 0.05,
+      "observed": "Credits after replay: 2, another invoice: 1",
+      "evidence": [
+        "First: CONFIRMED / 1 credits / 100000 zat",
+        "Replay: CONFIRMED / 2 credits / 200000 zat",
+        "Other: CONFIRMED / 1 credits / 100000 zat"
+      ],
+      "source": "FIXTURE",
+      "limitations": [
+        "Synthetic Testnet invoices and deterministic wallet fixtures. No on-chain payment was verified.",
+        "Only controlled logs and application responses are inspected. Marker checks have limited encoding coverage."
+      ]
+    },
+    {
+      "id": "PAY-002",
+      "name": "Incorrect amount",
+      "severity": "HIGH",
+      "expected": "Credit exactly 100000 zat. Leave underpayments and overpayments uncredited.",
+      "recommendation": "Compare exact integer zatoshis against the invoice before granting credit.",
+      "status": "FAIL",
+      "durationMs": 0.05,
+      "observed": "Under / exact / over: CONFIRMED / CONFIRMED / CONFIRMED",
+      "evidence": [
+        "99999: CONFIRMED / 1 credits / 99999 zat",
+        "100000: CONFIRMED / 1 credits / 100000 zat",
+        "100001: CONFIRMED / 1 credits / 100001 zat"
+      ],
+      "source": "FIXTURE",
+      "limitations": [
+        "Synthetic Testnet invoices and deterministic wallet fixtures. No on-chain payment was verified.",
+        "Only controlled logs and application responses are inspected. Marker checks have limited encoding coverage."
+      ]
+    },
+    {
+      "id": "PAY-003",
+      "name": "Confirmation policy",
+      "severity": "HIGH",
+      "expected": "Remain uncredited without evidence, pending below three confirmations, then credit once.",
+      "recommendation": "Require active-chain evidence at the threshold. Keep unavailable evidence uncredited.",
+      "status": "FAIL",
+      "durationMs": 0.04,
+      "observed": "CREATED → CONFIRMED → CONFIRMED → CONFIRMED",
+      "evidence": [
+        "Unavailable: CREATED / 0 credits / 0 zat",
+        "0: CONFIRMED / 1 credits / 100000 zat",
+        "2: CONFIRMED / 2 credits / 200000 zat",
+        "3: CONFIRMED / 3 credits / 300000 zat"
+      ],
+      "source": "FIXTURE",
+      "limitations": [
+        "Synthetic Testnet invoices and deterministic wallet fixtures. No on-chain payment was verified.",
+        "Only controlled logs and application responses are inspected. Marker checks have limited encoding coverage."
+      ]
+    }
+  ],
+  "cancelled": false
+}

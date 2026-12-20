@@ -1,0 +1,15 @@
+{
+  "files": {
+    "includes": ["**/*.ts", "**/*.tsx", "!**/dist"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 105
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  }
+}

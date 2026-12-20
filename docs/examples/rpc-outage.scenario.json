@@ -1,0 +1,61 @@
+{
+  "id": "rpc-outage",
+  "version": 1,
+  "title": "FAULT-002 · RPC outage and recovery",
+  "description": "Interrupt wallet RPC. Reconcile once service returns and retry the same output.",
+  "seed": 42,
+  "minConfirmations": 3,
+  "timeoutMs": 8000,
+  "preconditions": [
+    "isolated-testnet-fixture",
+    "empty-ledger",
+    "local-http"
+  ],
+  "invariants": [
+    "single-credit",
+    "verified-receipt",
+    "exact-amount",
+    "association",
+    "availability",
+    "confirmation-policy",
+    "revalidation",
+    "consistent-recovery",
+    "no-leaks",
+    "isolation"
+  ],
+  "cleanup": "reset",
+  "steps": [
+    {
+      "action": "create"
+    },
+    {
+      "action": "prepare"
+    },
+    {
+      "action": "activate",
+      "fault": {
+        "type": "outage",
+        "target": "wallet-rpc"
+      }
+    },
+    {
+      "action": "deliver",
+      "expect": "UNKNOWN"
+    },
+    {
+      "action": "wait",
+      "ms": 350
+    },
+    {
+      "action": "clear"
+    },
+    {
+      "action": "reconcile",
+      "expect": "CONFIRMED"
+    },
+    {
+      "action": "deliver",
+      "expect": "CONFIRMED"
+    }
+  ]
+}
