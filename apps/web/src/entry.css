@@ -15,6 +15,7 @@
 .splash {
   position: fixed;
   inset: 0;
+  overflow: clip;
 }
 .shell .repository {
   position: fixed;
@@ -92,6 +93,11 @@ pre.punctuation {
   letter-spacing: 0;
   background: none;
   user-select: none;
+}
+.punctuation span {
+  display: inline-block;
+  width: 1ch;
+  pointer-events: none;
 }
 .dock {
   position: sticky;

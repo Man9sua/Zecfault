@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { punctuation } from "./ascii.js";
+import { particleText } from "./particleText.js";
 import "./entry.css";
 
 export const repository = "https://github.com/Man9sua/Zecfault";
@@ -89,6 +90,11 @@ export function Entry({ navigation, children }: { navigation: ReactNode; childre
     }
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
+  }, [phone, phase, instant]);
+
+  useEffect(() => {
+    if (phone || instant || phase !== "ready" || !graphic.current) return;
+    return particleText(graphic.current);
   }, [phone, phase, instant]);
 
   useLayoutEffect(() => {

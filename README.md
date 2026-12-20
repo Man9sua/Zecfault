@@ -6,6 +6,8 @@
 
 Zcash Build Weekend 2026 · **Developer Tools & Infrastructure**
 
+[![Open the ZecFault desktop demo — the start screen types out ZecFault and draws a red ASCII !?](docs/assets/zecfault-start.gif)](https://zecfault.mndkymds.workers.dev/)
+
 ## 1. Team
 
 **Mansur** ([@Man9sua](https://github.com/Man9sua)) — solo developer.

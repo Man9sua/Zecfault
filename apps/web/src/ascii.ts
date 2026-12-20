@@ -32,9 +32,18 @@ function hook() {
   return points;
 }
 
+interface Cell {
+  offset: number;
+  char: string;
+  x: number;
+  y: number;
+  start: number;
+  end: number;
+}
+
 function grid() {
   const line = hook();
-  const cells: { offset: number; char: string; start: number; end: number }[] = [];
+  const cells: Cell[] = [];
   let last = 0;
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
@@ -58,7 +67,7 @@ function grid() {
       const start = Math.max(0, row * 30 + col * 3.8 + sample(offset + 754) * 150 - 65);
       const end = start + 150 + sample(offset + 121) * 175;
       last = Math.max(last, end);
-      cells.push({ offset, char, start, end });
+      cells.push({ offset, char, x, y, start, end });
     }
   }
   const blank = Array.from(Array(rows).fill(" ".repeat(cols)).join("\n"));
@@ -73,6 +82,6 @@ function grid() {
     }
     return out.join("");
   }
-  return { frame, last, done: frame(last) };
+  return { frame, last, done: frame(last), cells, width: cols * 0.6, height: rows };
 }
 export const punctuation = grid();

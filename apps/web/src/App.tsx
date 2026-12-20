@@ -147,7 +147,10 @@ function Workspace() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = `${document.querySelector("main h1")?.textContent ?? links.find(([to]) => pathname.startsWith(`${to}/`))?.[1] ?? "Workspace"} · ZecFault`;
+    document.title =
+      document.querySelector("main h1")?.textContent ??
+      links.find(([to]) => pathname.startsWith(`${to}/`))?.[1] ??
+      "Workspace";
   }, [pathname]);
   return (
     <main tabIndex={-1} className="workspace">

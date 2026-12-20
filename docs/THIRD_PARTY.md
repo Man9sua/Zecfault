@@ -2,6 +2,8 @@
 
 The START hover interaction takes inspiration from [Galahhad’s button on Uiverse](https://uiverse.io/Galahhad/ancient-emu-61). ZecFault uses its own character sequence and styles.
 
+The cursor and click effects on the ASCII artwork take inspiration from [Particle Text by React Bits](https://reactbits.dev/text-animations/particle-text). ZecFault animates the individual text characters with its own implementation.
+
 This is an independent developer project. The project license covers original Studio code. External software, specifications and examples retain their own licenses.
 
 * The [ZIP repository](https://github.com/zcash/zips) and [ZIP-321](https://zips.z.cash/zip-0321) supply the payment request examples, including the version-zero asset data. ZIP-321 is MIT licensed.
