@@ -2,7 +2,7 @@
 
 **One payment, five notifications. How many tickets did your checkout issue?**
 
-[Open the desktop demo](https://zecfault.mndkymds.workers.dev/) · [Try Fault Lab](https://zecfault.mndkymds.workers.dev/faults) · [Connect a test store](docs/INTEGRATION_GUIDE.md)
+[Open the desktop demo](https://zecfault.mndkymds.workers.dev/) | [Try Fault Lab](https://zecfault.mndkymds.workers.dev/faults) | [Connect a test store](docs/INTEGRATION_GUIDE.md)
 
 Zcash Build Weekend 2026 · **Developer Tools & Infrastructure**
 
@@ -106,7 +106,7 @@ The comparison intentionally exits with code 1 when it catches the vulnerable ch
 
 ## 8. Demo
 
-[Launch ZecFault](https://zecfault.mndkymds.workers.dev/) · [Compare checkouts](https://zecfault.mndkymds.workers.dev/faults) · [Inspect Testnet](https://zecfault.mndkymds.workers.dev/inspect) · [Run locally](https://zecfault.mndkymds.workers.dev/integrations)
+[Launch ZecFault](https://zecfault.mndkymds.workers.dev/) | [Compare checkouts](https://zecfault.mndkymds.workers.dev/faults) | [Inspect Testnet](https://zecfault.mndkymds.workers.dev/inspect) | [Run locally](https://zecfault.mndkymds.workers.dev/integrations) | [Promo](https://youtu.be/f-sdm-MISdo?si=T_Wu7sug4e7JNwuf)
 
 For a quick review, run the first test in section 6. Use the local build to repeat it over REST against separate processes.
 
