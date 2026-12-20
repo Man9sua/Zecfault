@@ -61,9 +61,10 @@ function Navigation() {
     const align = () => {
       const target = link?.offsetWidth ? link : menu;
       if (!target) return;
+      const track = bar.getBoundingClientRect();
       const bounds = target.getBoundingClientRect();
-      bar.style.setProperty("--nav-left", `${bounds.left - bar.getBoundingClientRect().left}px`);
-      bar.style.setProperty("--nav-width", `${bounds.width}px`);
+      bar.style.setProperty("--nav-left", `${bounds.left - track.left}px`);
+      bar.style.setProperty("--nav-right", `${track.right - bounds.right}px`);
     };
     align();
     const resize = new ResizeObserver(align);
