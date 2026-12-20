@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -6,11 +7,13 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { punctuation } from "./ascii.js";
 import { particleText } from "./particleText.js";
 import "./entry.css";
 
 export const repository = "https://github.com/Man9sua/Zecfault";
+export const startPath = "/start";
 const sessionKey = "zecfault:entered";
 const name = "ZecFault";
 const small = window.matchMedia(
@@ -36,24 +39,39 @@ function arrived() {
   }
 }
 
-type Phase = "typing" | "ready" | "leaving" | "moving" | "inside";
+type IntroPhase = "typing" | "ready" | "leaving" | "moving";
 
 export function Entry({ navigation, children }: { navigation: ReactNode; children: ReactNode }) {
   const phone = useMedia(small);
   const instant = useMedia(reduced);
-  const [phase, setPhase] = useState<Phase>(() => (arrived() ? "inside" : instant ? "ready" : "typing"));
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [entered, setEntered] = useState(arrived);
+  const [intro, setPhase] = useState<IntroPhase>("typing");
+  const inside = entered && pathname !== startPath;
+  const phase = inside ? "inside" : intro;
   const title = useRef<HTMLHeadingElement>(null);
   const graphic = useRef<HTMLPreElement>(null);
   const dock = useRef<HTMLDivElement>(null);
   const from = useRef<DOMRect>(null);
-  const inside = phase === "inside";
+  const openWorkspace = useCallback(() => {
+    setEntered(true);
+    if (pathname === startPath) navigate("/", { replace: true });
+  }, [navigate, pathname]);
 
   useEffect(() => {
-    if (!inside || phone) return;
+    if (phone) return;
+    if (!inside) {
+      document.title = "Start";
+      window.scrollTo(0, 0);
+      return;
+    }
+    setPhase("typing");
     try {
       sessionStorage.setItem(sessionKey, "yes");
     } catch {}
     if (from.current) document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
+    from.current = null;
   }, [inside, phone]);
 
   useLayoutEffect(() => {
@@ -100,7 +118,7 @@ export function Entry({ navigation, children }: { navigation: ReactNode; childre
   useLayoutEffect(() => {
     if (phase !== "leaving") return;
     if (phone || instant) {
-      setPhase("inside");
+      openWorkspace();
       return;
     }
     const timer = window.setTimeout(() => {
@@ -108,13 +126,13 @@ export function Entry({ navigation, children }: { navigation: ReactNode; childre
       setPhase("moving");
     }, 165);
     return () => window.clearTimeout(timer);
-  }, [phase, phone, instant]);
+  }, [phase, phone, instant, openWorkspace]);
   useLayoutEffect(() => {
     if (phase !== "moving") return;
     const el = dock.current,
       first = from.current;
     if (phone || instant || !el || !first) {
-      setPhase("inside");
+      openWorkspace();
       return;
     }
     const end = el.getBoundingClientRect();
@@ -141,19 +159,20 @@ export function Entry({ navigation, children }: { navigation: ReactNode; childre
       ],
       { duration: 780, fill: "both" },
     );
-    anim.onfinish = () => setPhase("inside");
+    anim.onfinish = openWorkspace;
     return () => {
       anim.onfinish = null;
       anim.cancel();
     };
-  }, [phase, phone, instant]);
+  }, [phase, phone, instant, openWorkspace]);
 
   if (phone)
     return <main className="desktop-only">Sorry, this application currently only for dekstop</main>;
   function enter() {
     if (phase !== "ready" || !dock.current) return;
     from.current = dock.current.getBoundingClientRect();
-    setPhase(instant ? "inside" : "leaving");
+    if (instant) openWorkspace();
+    else setPhase("leaving");
   }
   return (
     <div className="shell" data-phase={phase}>

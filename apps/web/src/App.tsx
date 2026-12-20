@@ -1,6 +1,6 @@
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider, useQuery, useMutation } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Target } from "../../../packages/shared/src/index.js";
 import type { InvoiceView } from "../../../packages/test-runner/src/contract.js";
 import {
@@ -19,7 +19,7 @@ import {
   useResource,
 } from "./common.js";
 import { Integrations, IntegrationGuide } from "./Integrations.js";
-import { Entry, repository } from "./Entry.js";
+import { Entry, repository, startPath } from "./Entry.js";
 import { publicDemo } from "./mode.js";
 import { Icon } from "./Icon.js";
 import { History, useFaults } from "./History.js";
@@ -48,6 +48,30 @@ function Navigation() {
   });
   const network = useNetwork();
   const { pathname } = useLocation();
+  const section = links.find(([to]) => to === pathname || pathname.startsWith(`${to}/`));
+  const activePath = section?.[0] ?? pathname;
+  const nav = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const bar = nav.current;
+    if (!bar) return;
+    const link = [...bar.querySelectorAll<HTMLAnchorElement>(".nav-links > a, .utilities > a")].find(
+      (item) => item.pathname === activePath,
+    );
+    const menu = bar.querySelector<HTMLElement>(".nav-more > button");
+    const align = () => {
+      const target = link?.offsetWidth ? link : menu;
+      if (!target) return;
+      const bounds = target.getBoundingClientRect();
+      bar.style.setProperty("--nav-left", `${bounds.left - bar.getBoundingClientRect().left}px`);
+      bar.style.setProperty("--nav-width", `${bounds.width}px`);
+    };
+    align();
+    const resize = new ResizeObserver(align);
+    resize.observe(bar);
+    for (const item of bar.children) resize.observe(item);
+    if (link) resize.observe(link);
+    return () => resize.disconnect();
+  }, [activePath]);
   const { refetch } = health;
   useEffect(() => {
     const retry = () => void refetch({ cancelRefetch: false });
@@ -84,8 +108,8 @@ function Navigation() {
     </NavLink>
   ));
   return (
-    <nav className="nav" aria-label="Workspace">
-      <Link className="brand" to="/">
+    <nav className="nav" aria-label="Workspace" ref={nav}>
+      <Link className="brand" to={startPath}>
         <img width="29" height="29" alt="" src="/mark.svg" />
         ZecFault
       </Link>
@@ -97,7 +121,7 @@ function Navigation() {
         trigger={
           <>
             <Icon name="menu" />
-            {links.find(([to]) => to === pathname || pathname.startsWith(`${to}/`))?.[1] ?? "Sections"}
+            {section?.[1] ?? "Sections"}
           </>
         }
       >
