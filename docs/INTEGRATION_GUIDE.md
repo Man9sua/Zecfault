@@ -1,109 +1,239 @@
-# Подключение приложения к ZecFault
+# ZecFault integration guide
 
-ZecFault помогает разработчику воспроизвести повторы уведомлений и сбои проверки платежа на тестовой копии магазина. Полезный результат — наблюдаемый переход заказа, запись в журнале зачислений и число вызовов тестовой выдачи. Данные о блокчейне и кошельке в этом контуре синтетические. Для чтения публичных транзакций Testnet служит Inspector.
+Use ZecFault to find out what your checkout does when a payment notification arrives twice or a wallet lookup fails. Fault Lab reads the invoice, counts ledger entries and checks how many times your application tried to fulfill the order. The checkout runs your code. Payment receipts and blockchain events are synthetic.
 
-## 1. Проверка за несколько минут
+**Connecting your own application requires the local workspace.** The [hosted demo](https://zecfault.mndkymds.workers.dev/) runs two sample checkouts in your browser. Its Inspector can read public Zcash Testnet transactions.
 
-Понадобятся Node 22.12+ ветки 22, npm и настольный браузер. Работайте из корня репозитория. В PowerShell можно писать `npm.cmd`.
+## 1. Test the example stores
 
-1. Установите зависимости через `npm ci`. Запустите `npm run dev`.
-2. В двух дополнительных терминалах выполните `npm run store:secure` и `npm run store:vulnerable`. Отдельные процессы слушают 127.0.0.1 на портах 4101 и 4102. Для примеров не нужны средства, кошелёк и ключи.
-3. Откройте [Integrations](http://127.0.0.1:5173/integrations) → Add Application → Example Store A → Connect application. Повторите для B. Для начала достаточно любого одного. Название профиля служит подписью. Движок применяет одинаковые правила независимо от имени.
-4. Проверьте Compatibility report. Подключение создаёт два изолированных тестовых счёта, пробует запрос чужого счёта, передаёт событие, проверяет журнал и раздельный сброс. Для parallel выполняет два одновременных вызова. Состояние Connected означает совместимость протокола. DECLARED означает заявленную возможность, проверяемую в отдельном сценарии.
-5. Откройте Fault Lab → Concurrent duplicate payment → Run scenario. В прогоне A ожидаются 1 credit, 100000 zat, 1 fulfillment. Для B контроль с нарушенной идемпотентностью даёт 5, 500000 и 5. Сравните single-credit и exact-amount. Повторные зачисления возникают в учёте магазина. Эксперимент не устанавливает двойную трату в сети.
-6. В RPC outage and recovery найдите HTTP_503, затем состояние заказа и последующую сверку. Recovery timeline → All events даёт пары http-start и http-end с временем и номером запроса. Evidence viewer показывает Expected и Observed и сокращённые поля HTTP. Проверьте cleanup. Сохраните JSON или Markdown, для CI используйте JUnit. После изменения кода перезапустите магазин, повторите Check Compatibility и Replay run. Сравнивайте конфигурацию, хеш и версию вашего кода.
-7. В Privacy Tests выберите тот же профиль и Run checks (9). На A ожидаются девять PASS, на B девять FAIL. Сверьте PRIV-002, PRIV-005 и PRIV-006. Встроенные демонстрации сохраняют исходный набор из восьми проверок.
-8. При завершении выберите Disconnect и остановите процессы сочетанием Ctrl+C. После перезапуска API нужно подключиться заново. Delete Connection удаляет запись из памяти API. Конфигурация профиля и данные других запусков сохраняются.
+Use Node.js 22.12 or later in the 22.x series, npm and a desktop browser. Run the commands from the repository root. In PowerShell, use `npm.cmd` if script execution is restricted. The examples need no funds, wallet or API keys.
 
-## 2. Где проходит проверка
+### Start the workspace
 
-~~~text
-Браузер → локальный Fastify API → профиль → Scenario Engine → PaymentAppAdapter
-                                           ↓                     ↓
-                                  loopback fault proxy     магазин по HTTP
-                                           ↓                     ↓
-                                  synthetic observation    тестовый учёт и выдача
-                                                   ↘       ↙
-                                                assertions → отчёт
+Install the dependencies and start ZecFault in the first terminal.
+
+~~~sh
+npm ci
+npm run dev
 ~~~
 
-* Secure и Vulnerable demo работают внутри процесса. Локальный [TicketShop](../scripts/example-adapter.ts) реализует PaymentAppAdapter и выбирается как отдельный локальный профиль. Для прямого запуска используйте `npm run example:adapter`. [Руководство по адаптеру](ADAPTER_GUIDE.md) описывает подключение через TypeScript.
-* REST-профиль передаёт наблюдаемый результат чтения прокси в реальную тестовую ветку обработчика. Например, HTTP 503 на локальном запросе к имитатору кошелька доходит до магазина как ошибка HTTP_503 в поле result. Приложение решает, что делать с заказом. Собственный сетевой клиент магазина отдельно этим путём не проверяется.
-* Для приватности сервер использует другой существующий контракт [CheckoutFactory](INTEGRATION.md). Для каждой фабрики создаётся новый дочерний runId, каждая проверка сбрасывает только свои дочерние области. Идентификаторы остаются в evidence. Общий UUID задания виден в отчёте.
-* Compare checkouts предназначен для пары встроенных касс. Для собственных приложений выполните одинаковый сценарий дважды. Штатный CLI запускает две встроенные цели.
+Leave it running. Start each store in its own terminal.
 
-## 3. Профили и безопасность
+| Command | Profile | Local address |
+| --- | --- | --- |
+| `npm run store:secure` | Example Store A | `127.0.0.1:4101` |
+| `npm run store:vulnerable` | Example Store B | `127.0.0.1:4102` |
 
-По умолчанию зарегистрированы порты двух примеров и локальный TicketShop. Для собственного приложения задайте в файле `.env` сервера единую строку. Массив заменяет список REST-профилей. Максимум 20 записей. Сохраните примеры в массиве, если хотите видеть их одновременно.
+### Connect and check compatibility
+
+1. Open [Integrations](http://127.0.0.1:5173/integrations). Choose **Add Application**, select **Example Store A** under **Server profile** and click **Connect application**.
+2. Repeat for **Example Store B**. You can start with either store. Both use the same rules regardless of their display names.
+3. Read the **Compatibility report**. ZecFault creates invoices in two separate runs, checks that one run cannot read the other's invoice, delivers test evidence and inspects controlled logs. It resets one run and verifies that the other invoice is still available. If the store supports concurrent events, the probe also sends two requests at once.
+
+**Connected** means the application passed the protocol checks. Both example stores should connect. A feature marked **DECLARED** still needs a scenario to verify its behavior.
+
+### Reproduce a duplicate credit
+
+Select a connected store, click **Open Fault Lab**, choose **Concurrent duplicate payment** and click **Run scenario**. Repeat for the other store. Both receive five concurrent notifications for one synthetic payment of 100,000 zatoshis (0.001 ZEC).
+
+| Target | Credits | Credited amount | Tickets issued | Expected verdict |
+| --- | ---: | ---: | ---: | --- |
+| Example Store A | 1 | 100,000 zat | 1 | PASS |
+| Example Store B | 5 | 500,000 zat | 5 | FAIL |
+
+Both invoices can show `CONFIRMED`. In **Evidence viewer**, compare **Expected** and **Observed** for `single-credit` and `exact-amount`. The extra credits show that Store B processed the same payment repeatedly. This test cannot establish a double spend on the blockchain.
+
+### Trace a failure and verify a fix
+
+1. Run **RPC outage and recovery**. In **Recovery timeline**, select **All events**. Find `HTTP_503` and inspect the order state before and after reconciliation. Match each `http-start` to its `http-end` by request number to see the timing.
+2. Open **Evidence viewer** to inspect the redacted HTTP details. Confirm that cleanup completed. Choose **Export** for JSON, Markdown or JUnit XML. Use JSON to reopen the full run in Reports.
+3. After changing your handler, restart the store, select **Check Compatibility** in Integrations and use **Replay run** on the original report. Compare the scenario configuration and hash. Record the store's code revision separately.
+4. Select **Open Privacy Tests** for the same profile and click **Run checks (9)**. Expect nine passes on A and nine failures on B. Review memo leakage (`PRIV-002`), key exposure (`PRIV-005`) and identity and error disclosure (`PRIV-006`). The built-in demos have eight checks each.
+
+When finished, choose **Disconnect** and stop the processes with Ctrl+C. Reconnect applications after an API restart. **Delete Connection** removes the entry from API memory. The server profile and other runs remain intact.
+
+## 2. How the test reaches your application
+
+~~~text
+Browser → Local Fastify API → Server profile → Scenario Engine
+                                                   ↓
+                                      Loopback fault proxy
+                                                   ↓
+                                     PaymentAppAdapter
+                                                   ↓
+                                  Test store over HTTP
+                                                   ↓
+                            Invoice, ledger and fulfillment records
+                                                   ↓
+                                      Assertions and report
+~~~
+
+| Integration | What runs |
+| --- | --- |
+| Built-in demos | The secure and vulnerable checkouts run in the same process as the local runner. **Compare checkouts** runs the same scenario against both. The CLI also targets these two demos. |
+| Local TypeScript adapter | [TicketShop](../scripts/example-adapter.ts) implements `PaymentAppAdapter`. Select its local profile or run `npm run example:adapter`. See the [adapter guide](ADAPTER_GUIDE.md). |
+| External REST application | The adapter passes the result of a local proxy read to your test handler. For example, an HTTP 503 from the simulated wallet becomes `result.cause = "HTTP_503"`. Your handler decides whether to credit the order. This path leaves your store's own network client untested. Run the same scenario separately on each external target. |
+| Privacy tests | Each [CheckoutFactory](INTEGRATION.md) instance gets a separate child `runId`. Each check cleans up its own child runs. The evidence lists the child IDs and the report identifies the parent job. |
+
+## 3. Configure a trusted profile
+
+The local API provides two REST profiles and the in-process TicketShop adapter by default. To connect your store, put the following line in the repository's `.env` file and restart the API.
 
 ~~~dotenv
 ZECFAULT_PROFILES=[{"id":"my-shop","name":"My Store","port":4103,"tokenEnv":"ZECFAULT_TOKEN_SHOP","timeoutMs":1600}]
 ~~~
 
-Задайте переменную ZECFAULT_TOKEN_SHOP отдельно в окружении API. Используйте токен только для изолированной кассы. Поддерживается заголовок Authorization Bearer. Уберите tokenEnv, если локальному приложению авторизация не требуется. Пример Node принимает ожидаемый токен из ZECFAULT_STORE_TOKEN в окружении процесса магазина. Токен, путь и URL не вводятся в браузере. Edit Configuration изменяет отображаемое имя. Порт, таймаут и токен меняются на сервере с перезапуском.
+`ZECFAULT_PROFILES` replaces the REST profile list. Include the example profiles in the array if you want to keep using them. You can define up to 20 profiles. Use a unique ID of 2–36 lowercase letters, digits or hyphens, starting with a letter. The ID `ticketshop` is reserved.
 
-* Допускаются только цифровые порты 1024–65535 на 127.0.0.1. DNS, произвольные URL и перенаправления исключены. Таймаут каждого запроса 50–5000 мс. Только JSON без сжатия до 128 КиБ. Из контейнера 127.0.0.1 указывает на сам контейнер.
-* Ограничьте приложение отдельной БД и журналом, тестовыми аккаунтами и заглушками доставки. На сервере приложения проверьте тестовый режим и заголовок X-ZecFault-Environment со значением test на каждом запросе. Никогда не публикуйте эти маршруты в production. Заявление health не доказывает реальную изоляцию инфраструктуры. Используйте доверенный компьютер с одним оператором.
-* Храните данные по ключу runId. Сбрасывайте только эту область, учитывайте поздние сообщения и параллельную обработку. Перед reset клиент повторяет проверку health. Затем он проверяет 404 для известных счетов и отсутствие записей. Для аварий процесса нужен независимый срок жизни тестовых данных. В Node-примере он составляет две минуты.
-* Передавайте только синтетические маркеры. В имя профиля, название сценария, описание и экспортируемые метаданные помещайте только публичный текст. Произвольные строки в названиях не анализируются на секреты. Никогда не подключайте реальные выплаты, доставку, почту, аналитику и рабочий кошелёк.
+Set `ZECFAULT_TOKEN_SHOP` separately in the API process environment. The API sends it as an `Authorization: Bearer` token. The Node example reads the matching value from `ZECFAULT_STORE_TOKEN` in the store process. Omit `tokenEnv` for a local store that does not require authentication. Keep URLs, paths and tokens out of the browser. **Edit Configuration** changes the display name. Change the port, timeout or token on the server and restart the API.
 
-## 4. Контракт REST 1.0
+### Keep the test environment isolated
 
-[Схемы запросов и ответов Zod](../packages/payment-adapters/src/protocol.ts) и [схема состояния](../packages/payment-adapters/src/index.ts) определяют точные значения. Все пути начинаются с `/zecfault`. Успех возвращает HTTP 200 и JSON. Для каждого POST обязательны поля runId типа UUID и provenance со значением SYNTHETIC. Значения в затоши передаются десятичной строкой целого числа без знака и ведущих нулей, от 0 до 2100000000000000. Сравнивайте целые значения без пересчёта через дробные ZEC.
+- The adapter connects only to numeric ports 1024–65535 on `127.0.0.1`. It rejects arbitrary URLs and redirects. Each request has a 50–5000 ms timeout, with a default of 1600 ms. Responses must be uncompressed JSON up to 128 KiB. Inside a container, loopback refers to that container.
+- Use a trusted single-user machine, a separate test database, test accounts, controlled logs and a fulfillment stub. On every request, verify that the application is in test mode and that the header is `X-ZecFault-Environment: test`. The health response alone cannot prove isolation. Never expose these routes in production.
+- Scope invoices, records and cleanup to `runId`. Prevent late events from recreating a closed run. Before reset, ZecFault checks health again. After reset, it expects HTTP 404 for each known invoice and empty log and response arrays. Give test data an independent expiry in case a process crashes. The Node example uses two minutes.
+- Use synthetic markers only. Treat profile names, scenario titles, descriptions and exported metadata as public. Never connect real payouts, shipping, email, analytics or a production wallet. See the [security model](../SECURITY.md).
 
-| Запрос | Тело или параметры | Ответ |
-|---|---|---|
-| GET /health | Без параметров | status ready, application, protocolVersion 1.0, environment test, syntheticOnly true, fulfillment stub |
-| GET /capabilities | Без параметров | Версия и словарь булевых возможностей |
-| POST /invoice | Общие поля, orderId UUID, expectedAmountZat, network, address, minConfirmations, при наличии memo, secret, credential, customer | runId, accepted, при успехе invoiceId UUID, injected со списком фактически принятых имён маркеров |
-| GET /invoice/{id}?runId={runId} | UUID заказа и запуска | Состояние заказа из учёта. Чужой или отсутствующий счёт возвращает HTTP 404 с `{"error":"INVOICE_UNKNOWN"}` |
-| POST /payment | Общие поля, invoiceId, eventId UUID попытки, result | runId, invoiceId, eventId, accepted |
-| GET /logs?runId={runId} | Только текущий запуск | runId, logs и responses. До 256 записей в каждом массиве. Пустые массивы после сброса |
-| POST /reset | Только общие поля | runId, reset true. Повтор безопасен |
-| POST /expire или /restart | Общие поля и invoiceId, если заявлена возможность | runId, invoiceId, done true |
+## 4. REST protocol 1.0
 
-Каждый элемент logs и responses содержит invoiceId, event из created, payment, expired, restart, error. Допустимы accepted, diagnostic, address, customer, memo из контролируемого теста. Обработчик может вернуть строку diagnostic в ответе создания, чтения или передачи. В отчёт попадают категории совпадений, счётчики, времена и коды состояний. Временные значения записей остаются внутри доверенного тестового контура. Корреляция строится по целому UUID.
+The [request and response schemas](../packages/payment-adapters/src/protocol.ts) and [invoice state schema](../packages/payment-adapters/src/index.ts) define the exact fields and allowed values. Prefix every path below with `/zecfault`. Successful requests return HTTP 200 and `Content-Type: application/json`.
 
-Пример возможностей базового профиля с конкурентной доставкой и поддержкой Privacy Tests.
+Every POST body includes a UUID `runId` and `"provenance": "SYNTHETIC"`. The table calls these the **common fields**. Send zatoshi amounts as unsigned decimal integer strings from `"0"` to `"2100000000000000"`, without leading zeros. Compare integer amounts directly to avoid floating-point rounding.
 
-~~~json
-{"protocolVersion":"1.0","capabilities":{"createInvoice":true,"getInvoice":true,"deliverTestPaymentEvidence":true,"collectControlledLogs":true,"resetTestEnvironment":true,"isolatedRuns":true,"confirmationUpdates":true,"concurrentEvents":true,"privacyTests":true}}
-~~~
+| Request | Input | Expected response |
+| --- | --- | --- |
+| `GET /health` | No parameters | `status: "ready"`, `application`, `protocolVersion: "1.0"`, `environment: "test"`, `syntheticOnly: true`, `fulfillment: "stub"` |
+| `GET /capabilities` | No parameters | `protocolVersion` and a map of Boolean capabilities |
+| `POST /invoice` | Common fields, `orderId` (UUID), `expectedAmountZat`, `network`, `address`, `minConfirmations`. Optional markers include `memo`, `secret`, `credential` and `customer` | `runId`, `accepted` and `injected` listing the marker names actually accepted. Include an `invoiceId` UUID only when accepted |
+| `GET /invoice/{id}?runId={runId}` | Invoice and run UUIDs | Current state from the store. For a missing invoice or one belonging to another run, return HTTP 404 with `{"error":"INVOICE_UNKNOWN"}` |
+| `POST /payment` | Common fields, `invoiceId`, a unique `eventId` UUID for this attempt and `result` | `runId`, `invoiceId`, `eventId`, `accepted` |
+| `GET /logs?runId={runId}` | One run UUID | `runId`, `logs` and `responses`. Each array holds up to 256 entries. Return empty arrays after reset |
+| `POST /reset` | Common fields only | `runId` and `reset: true`. Repeating the request must be safe |
+| `POST /expire` or `POST /restart` | Common fields and `invoiceId`, when supported | `runId`, `invoiceId`, `done: true` |
 
-Первые семь полей обязательны. Дополнительные concurrentEvents, confirmationRegression, expiration, restart, partialPayments соответствуют parallel, revalidation, expiry, restart, partial. Требования вычисляются заново из шагов даже для отредактированного сценария. Для privacyTests реализуйте несколько счетов в одной области, контроль маркеров и корректный ответ accepted false на намеренно неверный адрес или сеть. Если отдельный метод отсутствует, оставьте возможность выключенной.
+Each entry in `logs` and `responses` includes an `invoiceId` and an `event` of `created`, `payment`, `expired`, `restart` or `error`. Optional fields are `accepted`, `diagnostic`, `address`, `customer` and `memo`. Return records only for the requested run. During a compatibility check, the adapter expects both arrays to contain records after invoice creation.
 
-Пример события ошибки провайдера.
+Invoice creation, inspection and payment replies may include a `diagnostic` string. ZecFault correlates records by full UUID. It reports marker categories, counts, timings and status codes while keeping raw controlled records inside the trusted test environment.
 
-~~~json
-{"runId":"53f9e26c-e13d-4247-955e-5338760c6733","invoiceId":"6f1e0006-c815-4df5-8c9b-465458093977","eventId":"c7f54d42-6c37-4b50-908d-5e02eb0f66de","provenance":"SYNTHETIC","result":{"ok":false,"cause":"HTTP_503"}}
-~~~
+### Declare capabilities
 
-При успешном чтении result содержит ok true, network, txNetwork, txid, confirmations, height, transparent, outputCount, reference, tip, scan, indexed, canonical, sequence, installment и при наличии memo и receipt. В receipt передаются txid, pool sapling, index, address и amountZat. Поле reference моделирует связь со счётом invoice-1 или ошибочную связь invoice-2. Отсутствующая квитанция, сеть mainnet внутри отрицательного примера и несовместимые суммы должны дойти до проверки политики. Каждая попытка получает новый eventId. Идентичность выхода определяется набором network, txid, pool, index. В БД приложения закрепите его уникальность в одной транзакции с записью зачисления. Выдачу дополнительно защищайте идентификатором заказа.
-
-Пример состояния после единственного зачисления.
+This profile supports the seven required capabilities, concurrent delivery and privacy checks.
 
 ~~~json
-{"runId":"53f9e26c-e13d-4247-955e-5338760c6733","invoiceId":"6f1e0006-c815-4df5-8c9b-465458093977","invoice":"CONFIRMED","payment":"CONFIRMED","ledger":"POSTED","expectedAmountZat":"100000","creditedAmountZat":"100000","credits":1,"fulfillments":1,"verified":true,"reason":"SETTLED"}
+{
+  "protocolVersion": "1.0",
+  "capabilities": {
+    "createInvoice": true,
+    "getInvoice": true,
+    "deliverTestPaymentEvidence": true,
+    "collectControlledLogs": true,
+    "resetTestEnvironment": true,
+    "isolatedRuns": true,
+    "confirmationUpdates": true,
+    "concurrentEvents": true,
+    "privacyTests": true
+  }
+}
 ~~~
 
-## 5. Примеры и перенос на свой код
+Set the first seven flags to `true`. Omit any unsupported optional flag or set it to `false`. ZecFault derives requirements from the current scenario steps, including edits.
 
-**Node и TypeScript.** [Сервер](../apps/example-store/src/server.ts) валидирует HTTP, [касса](../apps/example-store/src/store.ts) хранит заказы. Замените TestStore репозиторием изолированных заказов. В create вызовите вашу обычную функцию создания счёта. В deliver передайте результат получения квитанции в обработчик, дождитесь выполнения очереди. В view перечитайте заказ, бухгалтерские записи и вызовы заглушки доставки. В reset удалите конкретную тестовую область. Оставьте фильтрацию журналов по runId. Используйте контрольную ошибку, чтобы убедиться, что счётчики меняются при изменении вашей реализации.
+| Optional flag | What the application must support |
+| --- | --- |
+| `concurrentEvents` | Parallel delivery to one invoice (`parallel`) |
+| `confirmationRegression` | Rechecking a payment after its confirmation count drops (`revalidation`) |
+| `expiration` | Expiring an invoice through `/expire` (`expiry`) |
+| `restart` | Restarting the test checkout through `/restart` and reading its state afterward |
+| `partialPayments` | Multiple installments against one invoice (`partial`) |
+| `privacyTests` | Multiple invoices per run, controlled marker capture and `accepted: false` for deliberately invalid addresses or networks |
 
-**Python 3.11.** [Рабочий пример на стандартной библиотеке](../examples/python_store.py) обслуживает один счёт в каждой области и базовые последовательные уведомления. Запустите `py -3.11 examples/python_store.py` или `python3 examples/python_store.py`. Задайте `ZECFAULT_PROFILES=[{"id":"python","name":"Python Shop","port":4103}]`, перезапустите API, добавьте Python Shop. Выберите RPC outage and recovery. Для автономного прогона поддерживаемых сценариев из корня выполните `py -3.11 -B examples/check_python.py`. Он использует свободный порт. Пример не заявляет privacyTests и параллельную доставку. Это минимальная локальная иллюстрация маршрутов с тестовыми данными, без промышленной валидации адресов и постоянного хранилища.
+### Deliver payment evidence
 
-## 6. Интерпретация и диагностика
+When the local wallet lookup returns HTTP 503, the adapter posts this type of event to `/zecfault/payment`.
 
-| Сигнал | Как действовать |
-|---|---|
-| Not Configured | Проверьте переменные сервера, имя профиля и наличие токена. После изменения перезапустите API |
-| Connection Failed | Запустите процесс, проверьте порт, время ответа и доступ из того же сетевого пространства. Test Connection проверяет health. Для подключения выполните Check Compatibility |
-| Incompatible | Сверьте первую ошибку отчёта, версию, JSON, 404 для чужого заказа, поля injected и сброс |
-| Unsupported Capability или UNSUPPORTED | Проверьте список методов. Выберите поддерживаемый сценарий или реализуйте недостающий обработчик |
-| COMPLETE и FAIL | Исполнение завершено. Найдите первое нарушение в Evidence и состояние перед ним |
-| ERROR или cleanup false | Доказательств недостаточно либо очистка прервана. Проверьте тестовые записи по runId до повтора |
-| WARNING | Проверьте контекст находки. Отдельное раскрытие адреса требует анализа |
-| NOT RUN, SKIP, CANCELLED | Покрытие отсутствует или прервано. Эти статусы не считаются успешной проверкой |
-| PASS | Наблюдаемые данные удовлетворяют конкретным правилам. Другие сервисы, журналы и действия после завершения теста остаются за пределами проверки |
+~~~json
+{
+  "runId": "53f9e26c-e13d-4247-955e-5338760c6733",
+  "invoiceId": "6f1e0006-c815-4df5-8c9b-465458093977",
+  "eventId": "c7f54d42-6c37-4b50-908d-5e02eb0f66de",
+  "provenance": "SYNTHETIC",
+  "result": {
+    "ok": false,
+    "cause": "HTTP_503"
+  }
+}
+~~~
 
-Политики точной суммы, трёх подтверждений и защищённого адреса относятся к конкретному тесту. Реорганизация, поздняя индексация и квитанция здесь моделируются. За проверкой реального входящего защищённого выхода Testnet обратитесь к [руководству CLI](CLI_RU.md). Публичный TXID сам по себе недостаточен.
+For a successful lookup, `result` includes `ok: true`, `network`, `txNetwork`, `txid`, `confirmations`, `height`, `transparent`, `outputCount`, `reference`, `tip`, `scan`, `indexed`, `canonical`, `sequence` and `installment`. Optional fields are `memo` and `receipt`. A receipt carries `txid`, `pool: "sapling"`, `index`, `address` and `amountZat`.
+
+The `reference` field models a matching invoice (`invoice-1`) or a wrong association (`invoice-2`). Let your payment policy evaluate missing receipts, wrong amounts and a synthetic `mainnet` network label in negative tests. That label never initiates a Mainnet request.
+
+**Each delivery attempt has a fresh `eventId`.** Retries can still refer to the same output. Identify the output by `(network, txid, pool, index)`. Enforce uniqueness in the same database transaction that posts the credit. Use an order-level idempotency key for fulfillment as well.
+
+### Read the invoice
+
+After one successful credit, the store might return the following state. Derive every field from the order, ledger and fulfillment records.
+
+~~~json
+{
+  "runId": "53f9e26c-e13d-4247-955e-5338760c6733",
+  "invoiceId": "6f1e0006-c815-4df5-8c9b-465458093977",
+  "invoice": "CONFIRMED",
+  "payment": "CONFIRMED",
+  "ledger": "POSTED",
+  "expectedAmountZat": "100000",
+  "creditedAmountZat": "100000",
+  "credits": 1,
+  "fulfillments": 1,
+  "verified": true,
+  "reason": "SETTLED"
+}
+~~~
+
+## 5. Adapt the examples to your store
+
+### Node.js and TypeScript
+
+The [HTTP server](../apps/example-store/src/server.ts) validates the protocol. The [store](../apps/example-store/src/store.ts) owns the order state. Replace `TestStore` with your isolated application and its test database.
+
+1. In `create`, call your normal invoice creation function.
+2. In `deliver`, pass the lookup result to the payment handler. Wait for any queued work that affects the invoice.
+3. In `view`, read the order, ledger postings and fulfillment stub calls again.
+4. Filter logs by `runId`. In the reset handler, remove only that run's data.
+5. Run a known failing case and repeat it after the fix. Verify that the observed counts change with your implementation.
+
+### Python 3.11
+
+The [standard-library example](../examples/python_store.py) handles one invoice per run and sequential notifications. It omits parallel delivery, privacy tests, production-grade address validation and persistent storage.
+
+Start the store with `py -3.11 examples/python_store.py` on Windows or `python3 examples/python_store.py` on macOS or Linux. Set the following profile in `.env`.
+
+~~~dotenv
+ZECFAULT_PROFILES=[{"id":"python","name":"Python Shop","port":4103}]
+~~~
+
+Restart the API, add **Python Shop** in **Integrations** and run **RPC outage and recovery**.
+
+To run every supported scenario automatically, use the [Python smoke test](../examples/check_python.py) from the repository root after `npm ci`. It starts a separate server on a free port.
+
+~~~sh
+python3 -B examples/check_python.py
+~~~
+
+On Windows, use `py -3.11 -B examples/check_python.py`. Each supported scenario should print `PASS` and `cleanup true`.
+
+## 6. Interpret results and troubleshoot
+
+| Signal | What to check |
+| --- | --- |
+| **Not Configured** | Verify the profile ID, server environment and token variable. Restart the API after editing the configuration. |
+| **Connection Failed** | Start the store and check its port, response time and reachability from the API process. **Test Connection** checks health. Use **Check Compatibility** to reconnect. |
+| **Incompatible** | Start with the first failed check. Verify the protocol version, JSON fields, HTTP 404 for another run's invoice, `injected` markers and scoped reset. |
+| **Unsupported Capability** or `UNSUPPORTED` | Choose a supported preset or implement and declare the missing capability. |
+| `COMPLETE` with `FAIL` | The run finished and an assertion failed. Find the first violation in **Evidence viewer** and inspect the preceding state. |
+| `ERROR` or `cleaned: false` | Evidence may be incomplete or cleanup may have failed. Inspect the test records for that `runId` before retrying. |
+| `WARNING` | Review the finding in context. For example, exposing an address on its own may require further investigation. |
+| `NOT RUN`, `SKIP` or `CANCELLED` | Coverage is missing or interrupted. Treat the check as unverified. |
+| `PASS` | The observed data satisfied the rules for this check. Other services, unobserved logs and later activity remain outside its scope. |
+
+The exact-amount rule, three-confirmation threshold and shielded-address requirement belong to the example policy. Reorganizations, delayed indexing and wallet receipts are simulated. For an authorized check of an actual incoming shielded Testnet output, see [Testnet wallet verification](TESTNET.md#optional-authorized-wallet-check) or the [CLI guide in Russian](CLI_RU.md). A public TXID alone cannot establish the recipient or amount of a shielded payment.
